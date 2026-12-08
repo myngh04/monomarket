@@ -1,572 +1,175 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head>
+<head th:replace="~{ecommerce/fragments :: headAssets(#{buyback.form_title} + ' - ' + #{brand.name})}">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Buyback Request - MonoMarket</title>
-  <link rel="stylesheet" th:href="@{/css/ecommerce-account.css}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #1e3a8a;
-      --primary-hover: #1e40af;
-      --accent: #6366f1;
-      --bg-light: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --success: #15803d;
-      --danger: #b91c1c;
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding-bottom: 60px;
-      background: var(--bg-light);
-      color: var(--text);
-      font-family: "Inter", sans-serif;
-    }
-
-    header {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 5px 0;
-      margin-bottom: 34px;
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .header-wrap,
-    .header-actions,
-    .title-row,
-    .form-actions {
-      display: flex;
-      align-items: center;
-    }
-
-    .header-wrap {
-      justify-content: space-between;
-      gap: 18px;
-    }
-
-    .logo-img {
-      height: 80px;
-      width: auto;
-      object-fit: contain;
-      display: block;
-    }
-
-    .header-actions {
-      justify-content: flex-end;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .header-link {
-      color: var(--primary);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .header-link:hover {
-      color: var(--primary-hover);
-      text-decoration: underline;
-    }
-
-    .header-user {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .logout {
-      margin: 0;
-    }
-
-    .logout button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font: inherit;
-      font-size: 13px;
-    }
-
-    .logout button:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
-
-    .page-heading {
-      max-width: 700px;
-      margin-bottom: 26px;
-    }
-
-    .eyebrow {
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    h1 {
-      margin: 0 0 10px;
-      font-size: 32px;
-      letter-spacing: -.03em;
-    }
-
-    .lead {
-      color: var(--muted);
-      line-height: 1.7;
-      margin: 0;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    .card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
-      padding: 28px;
-    }
-
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 20px;
-    }
-
-    .card-intro {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-      margin: 0 0 22px;
-    }
-
-    .field {
-      margin-bottom: 18px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .optional {
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 500;
-    }
-
-    input,
-    select,
-    textarea {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font: inherit;
-      font-size: 14px;
-      padding: 12px 13px;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    textarea {
-      min-height: 105px;
-      resize: vertical;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
-    }
-
-    .input-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .input-row input {
-      min-width: 0;
-    }
-
-    .lookup-button,
-    .submit-button {
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      color: #fff;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .lookup-button {
-      background: #e0e7ff;
-      color: #3730a3;
-      padding: 0 16px;
-    }
-
-    .lookup-button:hover {
-      background: #c7d2fe;
-    }
-
-    .submit-button {
-      background: var(--primary);
-      padding: 13px 22px;
-    }
-
-    .submit-button:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .submit-button:disabled {
-      cursor: not-allowed;
-      opacity: .5;
-    }
-
-    .hint,
-    .field-error,
-    .lookup-status {
-      display: block;
-      font-size: 12px;
-      margin-top: 7px;
-    }
-
-    .hint {
-      color: var(--muted);
-    }
-
-    .field-error {
-      color: var(--danger);
-    }
-
-    .lookup-status {
-      min-height: 17px;
-      color: var(--muted);
-    }
-
-    .lookup-status.success {
-      color: var(--success);
-    }
-
-    .lookup-status.error {
-      color: var(--danger);
-    }
-
-    .product-preview {
-      display: grid;
-      gap: 12px;
-      margin: 6px 0 20px;
-      padding: 16px;
-      border: 1px solid #c7d2fe;
-      border-radius: 10px;
-      background: #eef2ff;
-    }
-
-    .product-preview.hidden {
-      display: none;
-    }
-
-    .preview-label {
-      color: #6366f1;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .preview-title {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.4;
-    }
-
-    .preview-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: #475569;
-      font-size: 12px;
-    }
-
-    .preview-price {
-      color: var(--success);
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .form-actions {
-      justify-content: space-between;
-      gap: 16px;
-      margin-top: 24px;
-    }
-
-    .secondary-link {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .secondary-link:hover {
-      color: var(--primary);
-    }
-
-    .alert {
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 18px;
-      font-size: 13px;
-    }
-
-    .alert-error {
-      border: 1px solid #fecaca;
-      background: #fef2f2;
-      color: var(--danger);
-    }
-
-    .tips {
-      display: grid;
-      gap: 16px;
-    }
-
-    .tip {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    .tip-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 30px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #eef2ff;
-      color: var(--accent);
-      font-weight: 800;
-    }
-
-    .tip strong {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 13px;
-    }
-
-    .tip span {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    @media (max-width: 760px) {
-      header {
-        margin-bottom: 24px;
-      }
-
-      .header-wrap {
-        align-items: flex-start;
-      }
-
-      .header-actions {
-        gap: 8px 12px;
-      }
-
-      .header-user {
-        display: none;
-      }
-
-      h1 {
-        font-size: 27px;
-      }
-
-      .layout {
-        grid-template-columns: 1fr;
-      }
-
-      .card {
-        padding: 21px;
-      }
-    }
-
-    @media (max-width: 460px) {
-      .container {
-        padding: 0 14px;
-      }
-
-      .logo-img {
-        height: 70px;
-      }
-
-      .input-row {
-        display: grid;
-        grid-template-columns: 1fr;
-      }
-
-      .lookup-button {
-        min-height: 42px;
-      }
-
-      .form-actions {
-        align-items: stretch;
-        flex-direction: column-reverse;
-      }
-
-      .submit-button {
-        width: 100%;
-      }
-    }
-  </style>
 </head>
 
 <body>
-  <header>
-    <div class="container header-wrap">
-      <a href="/" class="logo"><img th:src="@{/images/logo.png}" alt="MonoMarket Logo" class="logo-img"></a>
-      <div class="header-actions">
-        <a th:href="@{/profile} + '#buyback-requests'" class="header-link">My Buyback Requests</a>
-        <div th:replace="~{ecommerce/fragments :: accountMenu}"></div>
+  <div th:replace="~{ecommerce/fragments :: siteHeader('buyback')}"></div>
+
+  <main class="container-lg page-section">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px;">
+      <div>
+        <span class="page-eyebrow" th:text="#{buyback.eyebrow}">C2B · BUYBACK PROGRAM</span>
+        <h1 class="page-heading-title" th:text="#{buyback.form_title}">Create a Buyback Request</h1>
+        <p class="page-heading-lead" th:text="#{buyback.form_lead}">
+          Look up your item by ISBN or JAN barcode, select its condition rank, and schedule handover for inspection.
+        </p>
       </div>
+      <a th:href="@{/profile} + '#buyback-requests'" class="nav-card-link" th:text="#{buyback.my_requests} + ' →'">My Buyback Requests →</a>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="page-heading">
-      <div class="eyebrow">C2B · Buyback</div>
-      <h1>Create a Buyback Request</h1>
-      <p class="lead">Tell us what you have. We will verify the catalog item, review its condition, and get it ready for
-        an in-store inspection.</p>
-    </section>
-
-    <div class="layout">
-      <section class="card">
-        <h2>Product information</h2>
-        <p class="card-intro">Only products already registered in MonoMarket can be submitted.</p>
+    <div class="buyback-layout">
+      <section class="surface-card card-padded">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" th:text="#{buyback.card_title}">Product &amp; Handover Information</h2>
+            <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--ink-muted);" th:text="#{buyback.card_sub}">
+              Only titles currently registered in the MonoMarket catalog can be submitted.
+            </p>
+          </div>
+        </div>
 
         <form th:action="@{/buyback}" th:object="${buybackForm}" method="post" id="buyback-form">
-          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <input th:if="${_csrf != null}" type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-          <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error">
-            <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Unable to submit request.</div>
+          <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-error" role="alert">
+            <div>
+              <div th:each="error : ${#fields.globalErrors()}" th:text="${error}">Unable to submit request.</div>
+            </div>
           </div>
 
-          <div class="field">
-            <label for="submittedIsbnOrJan">ISBN / JAN</label>
+          <div class="form-group">
+            <label class="form-label" for="submittedIsbnOrJan">
+              <span th:text="#{buyback.code_label}">ISBN / JAN Barcode</span> <span class="required-mark">*</span>
+            </label>
             <div class="input-row">
-              <input type="text" id="submittedIsbnOrJan" th:field="*{submittedIsbnOrJan}"
-                placeholder="Enter the ISBN or JAN code" autocomplete="off">
-              <button type="button" class="lookup-button" id="lookup-button" data-lookup-url="/buyback/products/lookup"
-                th:attr="data-lookup-url=@{/buyback/products/lookup}">Check code</button>
+              <input type="text" id="submittedIsbnOrJan" class="form-control mono" th:field="*{submittedIsbnOrJan}"
+                th:placeholder="#{buyback.code_placeholder}" placeholder="e.g. 9784022515964" autocomplete="off">
+              <button type="button" class="btn btn-primary" id="lookup-button" data-lookup-url="/buyback/products/lookup"
+                th:attr="data-lookup-url=@{/buyback/products/lookup}" th:text="#{buyback.check_code}">Check code</button>
             </div>
-            <span class="hint">The code must match an existing catalog product.</span>
+            <span class="hint-text" th:text="#{buyback.code_hint}">Enter the barcode printed on the cover, disc case, or hardware package.</span>
             <span class="field-error" th:if="${#fields.hasErrors('submittedIsbnOrJan')}"
               th:errors="*{submittedIsbnOrJan}"></span>
             <span class="lookup-status" id="lookup-status" aria-live="polite"></span>
           </div>
 
           <div id="product-preview" class="product-preview" th:classappend="${lookupProduct == null} ? ' hidden' : ''">
-            <div class="preview-label">Catalog match</div>
+            <div class="preview-label" th:text="#{buyback.preview_label}">Catalog Match Verified</div>
             <div class="preview-title" id="preview-title" th:text="${lookupProduct != null ? lookupProduct.title : ''}">
               Product title</div>
             <div class="preview-meta">
-              <span>Estimated Buyback value</span>
+              <span th:text="#{buyback.preview_value}">Estimated Buyback Value</span>
               <span class="preview-price" id="preview-price"
                 th:text="${lookupProduct != null ? '¥' + #numbers.formatDecimal(lookupProduct.estimatedBuybackPrice, 0, 'COMMA', 0, 'POINT') : ''}">¥0</span>
             </div>
           </div>
 
-          <div class="field">
-            <label for="userConditionRank">Your condition assessment</label>
-            <select id="userConditionRank" th:field="*{userConditionRank}">
-              <option value="">Select a rank</option>
-              <option value="S">S — Like new</option>
-              <option value="A">A — Very good</option>
-              <option value="B">B — Good</option>
-              <option value="C">C — Visible wear</option>
+          <div class="form-group">
+            <label class="form-label" for="userConditionRank">
+              <span th:text="#{buyback.rank_label}">Your Condition Assessment</span> <span class="required-mark">*</span>
+            </label>
+            <select id="userConditionRank" class="form-control" th:field="*{userConditionRank}">
+              <option value="" th:text="#{buyback.rank_select}">Select a condition rank</option>
+              <option value="S" th:text="#{buyback.rank_s_opt}">S — Like new</option>
+              <option value="A" th:text="#{buyback.rank_a_opt}">A — Very good</option>
+              <option value="B" th:text="#{buyback.rank_b_opt}">B — Good</option>
+              <option value="C" th:text="#{buyback.rank_c_opt}">C — Visible wear</option>
             </select>
             <span class="field-error" th:if="${#fields.hasErrors('userConditionRank')}"
               th:errors="*{userConditionRank}"></span>
           </div>
 
-          <div class="field">
-            <label for="handoverAddress">Handover address</label>
-            <input type="text" id="handoverAddress" th:field="*{handoverAddress}"
-              placeholder="Where should we receive the item?" autocomplete="street-address">
+          <div class="form-group">
+            <label class="form-label" for="handoverAddress">
+              <span th:text="#{buyback.address_label}">Handover Address</span> <span class="required-mark">*</span>
+            </label>
+            <input type="text" id="handoverAddress" class="form-control" th:field="*{handoverAddress}"
+              th:placeholder="#{buyback.address_placeholder}" placeholder="Where should we receive or collect the item?"
+              autocomplete="street-address">
             <span class="field-error" th:if="${#fields.hasErrors('handoverAddress')}"
               th:errors="*{handoverAddress}"></span>
           </div>
 
-          <div class="field">
-            <label for="preferredHandoverDate">Preferred handover date</label>
-            <input type="date" id="preferredHandoverDate" th:field="*{preferredHandoverDate}">
+          <div class="form-group">
+            <label class="form-label" for="preferredHandoverDate">
+              <span th:text="#{buyback.date_label}">Preferred Handover Date</span> <span class="required-mark">*</span>
+            </label>
+            <input type="date" id="preferredHandoverDate" class="form-control" th:field="*{preferredHandoverDate}">
             <span class="field-error" th:if="${#fields.hasErrors('preferredHandoverDate')}"
               th:errors="*{preferredHandoverDate}"></span>
           </div>
 
-          <div class="field">
-            <label for="description">Additional note <span class="optional">(optional)</span></label>
-            <textarea id="description" th:field="*{description}" maxlength="1000"
-              placeholder="Anything we should know about this item?"></textarea>
+          <div class="form-group">
+            <label class="form-label" for="description">
+              <span th:text="#{buyback.note_label}">Additional Note</span>
+              <span class="optional-tag" th:text="#{buyback.optional}">(optional)</span>
+            </label>
+            <textarea id="description" class="form-control" th:field="*{description}" maxlength="1000"
+              th:placeholder="#{buyback.note_placeholder}"
+              placeholder="Include details such as original obi/box, manual, cables, or cosmetic wear..."></textarea>
             <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
           </div>
 
-          <div class="form-actions">
-            <a th:href="@{/}" class="secondary-link">← Continue shopping</a>
-            <button type="submit" class="submit-button" id="submit-button" disabled>Submit Buyback Request</button>
+          <div class="form-actions-bar">
+            <a th:href="@{/}" class="nav-card-link" th:text="'← ' + #{cart.continue}">← Continue Shopping</a>
+            <button type="submit" class="btn btn-accent btn-lg" id="submit-button"
+              th:disabled="${lookupProduct == null}" th:text="#{buyback.submit}">Submit Buyback Request</button>
           </div>
         </form>
       </section>
 
-      <aside class="card">
-        <h2>How it works</h2>
-        <p class="card-intro">Your estimate is a reference only. Our team confirms the final offer after inspection.</p>
-        <div class="tips">
-          <div class="tip">
-            <div class="tip-icon">1</div>
-            <div><strong>Check the code</strong><span>Use the ISBN or JAN printed on the product.</span></div>
+      <aside style="display: grid; gap: 18px;">
+        <section class="surface-card card-padded">
+          <div class="card-header">
+            <h2 class="card-title" th:text="#{buyback.how_title}">How It Works</h2>
           </div>
-          <div class="tip">
-            <div class="tip-icon">2</div>
-            <div><strong>Describe the condition</strong><span>Choose the rank that best matches the item.</span></div>
+          <p style="margin: 0 0 16px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55;"
+            th:text="#{buyback.how_intro}">
+            Catalog estimates are references only. Final payout is confirmed after physical inspection.
+          </p>
+          <div class="tips-list">
+            <div class="tip-row">
+              <div class="tip-step-num">1</div>
+              <div>
+                <strong th:text="#{buyback.step1_title}">Verify the barcode</strong>
+                <span th:text="#{buyback.step1_desc}">Enter the ISBN or JAN code printed on the item to pull its catalog valuation.</span>
+              </div>
+            </div>
+            <div class="tip-row">
+              <div class="tip-step-num">2</div>
+              <div>
+                <strong th:text="#{buyback.step2_title}">Select condition rank</strong>
+                <span th:text="#{buyback.step2_desc}">Choose S, A, B, or C based on cover, disc, cartridge, or hardware condition.</span>
+              </div>
+            </div>
+            <div class="tip-row">
+              <div class="tip-step-num">3</div>
+              <div>
+                <strong th:text="#{buyback.step3_title}">Inspect &amp; get paid</strong>
+                <span th:text="#{buyback.step3_desc}">Review and accept the final inspected offer online, then receive payment.</span>
+              </div>
+            </div>
           </div>
-          <div class="tip">
-            <div class="tip-icon">3</div>
-            <div><strong>Bring it to us</strong><span>We will review your request and inspect the item at
-                handover.</span></div>
+        </section>
+
+        <section class="rank-guide-mini">
+          <h3 th:text="#{product.rank_guide}">Condition Grading Guide</h3>
+          <div class="rank-guide-rows">
+            <div class="rank-guide-row"><span class="rank-badge rank-s">S</span><span th:text="#{product.rank_s_desc}">Like new</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-a">A</span><span th:text="#{product.rank_a_desc}">Very good</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-b">B</span><span th:text="#{product.rank_b_desc}">Good</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-c">C</span><span th:text="#{product.rank_c_desc}">Visible wear</span></div>
           </div>
-        </div>
+        </section>
       </aside>
     </div>
   </main>
+
+  <footer th:replace="~{ecommerce/fragments :: siteFooter}"></footer>
 
   <script th:inline="javascript">
     const codeInput = document.getElementById('submittedIsbnOrJan');
@@ -577,12 +180,16 @@
     const previewPrice = document.getElementById('preview-price');
     const submitButton = document.getElementById('submit-button');
     const lookupUrl = lookupButton.dataset.lookupUrl;
+    const defaultCheckLabel = /*[[#{buyback.check_code}]]*/ 'Check code';
+    const checkingLabel = /*[[#{buyback.checking}]]*/ 'Checking...';
     let productReady = /*[[${lookupProduct != null}]]*/ false;
 
     function setProductReady(isReady) {
       productReady = isReady;
       submitButton.disabled = !isReady;
     }
+
+    setProductReady(productReady);
 
     function formatPrice(value) {
       return '¥' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
@@ -601,9 +208,9 @@
       }
 
       lookupButton.disabled = true;
-      lookupButton.textContent = 'Checking...';
+      lookupButton.textContent = checkingLabel;
       lookupButton.setAttribute('aria-busy', 'true');
-      lookupStatus.textContent = 'Checking catalog...';
+      lookupStatus.textContent = checkingLabel;
       try {
         const response = await fetch(lookupUrl + '?submittedIsbnOrJan=' + encodeURIComponent(code), {
           headers: { 'Accept': 'application/json' }
@@ -614,7 +221,7 @@
         previewTitle.textContent = data.title;
         previewPrice.textContent = formatPrice(data.estimatedBuybackPrice);
         preview.classList.remove('hidden');
-        lookupStatus.textContent = 'Product found. You can continue.';
+        lookupStatus.textContent = '✓ ' + data.title;
         lookupStatus.classList.add('success');
         setProductReady(true);
       } catch (error) {
@@ -622,7 +229,7 @@
         lookupStatus.classList.add('error');
       } finally {
         lookupButton.disabled = false;
-        lookupButton.textContent = 'Check code';
+        lookupButton.textContent = defaultCheckLabel;
         lookupButton.removeAttribute('aria-busy');
       }
     }

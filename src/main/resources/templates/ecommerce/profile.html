@@ -1,687 +1,233 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head>
+<head th:replace="~{ecommerce/fragments :: headAssets(#{profile.title} + ' - ' + #{brand.name})}">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Profile - MonoMarket</title>
-  <link rel="stylesheet" th:href="@{/css/navigation.css}">
-  <link rel="stylesheet" th:href="@{/css/ecommerce-account.css}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #1e3a8a;
-      --primary-hover: #1e40af;
-      --bg-light: #f8fafc;
-      --border-color: #e2e8f0;
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-      --green-success: #16a34a;
-    }
-
-    body {
-      background-color: var(--bg-light);
-      font-family: 'Inter', sans-serif;
-      color: var(--text-dark);
-      margin: 0;
-      padding-bottom: 60px;
-    }
-
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-      padding: 5px;
-      margin-bottom: 28px;
-    }
-
-    .main-container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    .header-wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo-img {
-      height: 80px;
-      width: auto;
-    }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
-      gap: 28px;
-      align-items: start;
-    }
-
-    .profile-header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .header-link {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .header-link:hover {
-      color: var(--primary-hover);
-      text-decoration: underline;
-    }
-
-    .admin-dashboard-link {
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: #eef2ff;
-      color: #4338ca;
-      text-decoration: none;
-    }
-
-    .admin-dashboard-link:hover {
-      background: #e0e7ff;
-      color: #3730a3;
-      text-decoration: none;
-    }
-
-    .header-user {
-      color: var(--text-muted);
-      font-size: 13px;
-      max-width: 220px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .header-logout {
-      margin: 0;
-    }
-
-    .header-logout button {
-      border: 0;
-      padding: 0;
-      background: transparent;
-      color: var(--text-muted);
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .header-logout button:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
-
-    @media (max-width: 920px) {
-      .profile-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .profile-header-actions {
-        gap: 10px 14px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      header {
-        padding: 12px 0;
-        margin-bottom: 20px;
-      }
-
-      .main-container {
-        padding: 0 14px;
-      }
-
-      .header-wrap {
-        align-items: flex-start;
-        gap: 12px;
-      }
-
-      .logo-img {
-        height: 80px;
-      }
-
-      .profile-header-actions {
-        gap: 6px 10px;
-      }
-
-      .header-user {
-        display: none;
-      }
-
-      .card {
-        padding: 18px;
-        border-radius: 8px;
-      }
-
-      .card-title {
-        font-size: 16px;
-      }
-
-      .orders-table th,
-      .orders-table td {
-        padding: 10px 12px;
-      }
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 24px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      min-width: 0;
-    }
-
-    .card-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 6px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 14px;
-      box-sizing: border-box;
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
-    }
-
-    .form-group input[readonly] {
-      background-color: #f1f5f9;
-      color: var(--text-muted);
-      cursor: not-allowed;
-    }
-
-    .btn-save {
-      background-color: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 11px 24px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      width: 100%;
-    }
-
-    .btn-save:hover {
-      background-color: var(--primary-hover);
-    }
-
-    .orders-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 620px;
-    }
-
-    .orders-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .orders-view-more {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin: 0 0 12px;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
-    .orders-view-more select {
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      background: #ffffff;
-      color: var(--text-main);
-      padding: 6px 28px 6px 9px;
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .orders-table th,
-    .orders-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border-color);
-      text-align: left;
-      font-size: 14px;
-      vertical-align: middle;
-    }
-
-    .orders-table th {
-      background: #f8fafc;
-      font-weight: 600;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
-    .status-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .status-PENDING {
-      background: #fef3c7;
-      color: #d97706;
-    }
-
-    .status-CONFIRMED {
-      background: #e0f2fe;
-      color: #0284c7;
-    }
-
-    .status-SHIPPING {
-      background: #e0e7ff;
-      color: #4338ca;
-    }
-
-    .status-DELIVERED {
-      background: #dcfce7;
-      color: #16a34a;
-    }
-
-    .status-CANCELLED {
-      background: #fee2e2;
-      color: #dc2626;
-    }
-
-    .status-TESTING {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .status-PRICED {
-      background: #ede9fe;
-      color: #6d28d9;
-    }
-
-    .status-USER_ACCEPTED,
-    .status-PAID,
-    .status-STOCKED {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .status-APPROVED {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .status-REJECTED {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .buyback-section {
-      margin-top: 24px;
-    }
-
-    .buyback-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .buyback-heading-copy h2 {
-      margin: 0 0 4px;
-      font-size: 18px;
-    }
-
-    .buyback-heading-copy p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-
-    .buyback-new-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 0 16px;
-      border-radius: 7px;
-      background: var(--primary);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .buyback-new-button:hover {
-      background: var(--primary-hover);
-    }
-
-    .buyback-product-title {
-      display: block;
-      max-width: 280px;
-      color: var(--text-main);
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .buyback-product-code {
-      display: block;
-      margin-top: 3px;
-      color: var(--text-muted);
-      font-family: monospace;
-      font-size: 12px;
-    }
-
-    @media (max-width: 640px) {
-      .buyback-heading {
-        align-items: stretch;
-        flex-direction: column;
-      }
-
-      .buyback-new-button {
-        width: 100%;
-      }
-    }
-
-    .btn-action-detail {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 34px;
-      padding: 7px 10px;
-      border: 1px solid #dfe3ff;
-      border-radius: 7px;
-      background: #f5f6ff;
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 13px;
-    }
-
-    .btn-action-detail:hover {
-      border-color: #a5b4fc;
-      background: #eef2ff;
-    }
-
-    .btn-action-cancel {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 34px;
-      background: #fee2e2;
-      color: #dc2626;
-      border: 1px solid #fca5a5;
-      padding: 0 10px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .orders-table td form {
-      display: inline-flex !important;
-      vertical-align: middle;
-    }
-
-    .btn-action-cancel:hover {
-      background: #fca5a5;
-      color: #7f1d1d;
-    }
-
-    .alert-banner {
-      padding: 12px 18px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      font-size: 14px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .alert-success {
-      background-color: #f0fdf4;
-      border: 1px solid #86efac;
-      color: #166534;
-    }
-
-    .alert-error {
-      background-color: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-    }
-  </style>
 </head>
 
 <body>
+  <div th:replace="~{ecommerce/fragments :: siteHeader('profile')}"></div>
 
-  <header>
-    <div class="main-container header-wrap">
-      <a href="/" class="logo">
-        <img th:src="@{/images/logo.png}" alt="MonoMarket Logo" class="logo-img">
-      </a>
-      <div class="profile-header-actions">
-        <a href="/" class="header-link nav-card-link">← Back to Shop</a>
-        <div th:replace="~{ecommerce/fragments :: accountMenu}"></div>
+  <main class="container-lg page-section">
+    <div th:if="${successMessage}" class="alert alert-success" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <span th:text="${successMessage}">Success</span>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-error" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span th:text="${errorMessage}">Error</span>
+    </div>
+
+    <!-- Flat Brand Cobalt Profile Header with Yellow Accent Rule -->
+    <section class="profile-banner">
+      <div class="profile-identity">
+        <div class="profile-avatar-lg"
+          th:text="${profile.fullName != null and !profile.fullName.isEmpty() ? #strings.toUpperCase(#strings.substring(profile.fullName, 0, 1)) : 'U'}">U</div>
+        <div>
+          <h1 th:text="${profile.fullName != null and !profile.fullName.isEmpty() ? profile.fullName : #messages.msg('profile.title')}">User Profile</h1>
+          <p th:text="${profile.email}">user@monomarket.com</p>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <main class="main-container">
-
-    <!-- Thông báo tạm thời sau khi xử lý request -->
-    <div th:if="${successMessage}" class="alert-banner alert-success">
-      <span>✅</span> <span th:text="${successMessage}">Success</span>
-    </div>
-    <div th:if="${errorMessage}" class="alert-banner alert-error">
-      <span>⚠️</span> <span th:text="${errorMessage}">Error</span>
-    </div>
-
-    <h1 style="font-size: 26px; font-weight: 700; margin-bottom: 24px;">User Profile</h1>
+      <div class="profile-stats">
+        <div class="profile-stat-chip">
+          <strong class="tabular-nums" th:text="${recentOrders != null ? #lists.size(recentOrders) : 0}">0</strong>
+          <span th:text="#{profile.orders_stat}">Orders</span>
+        </div>
+        <div class="profile-stat-chip">
+          <strong class="tabular-nums" th:text="${buybackRequests != null ? #lists.size(buybackRequests) : 0}">0</strong>
+          <span th:text="#{profile.buybacks_stat}">Buybacks</span>
+        </div>
+        <a th:href="@{/buyback}" class="btn btn-accent" th:text="'＋ ' + #{profile.new_buyback}">＋ New Buyback</a>
+      </div>
+    </section>
 
     <div class="profile-grid">
+      <!-- Account Details Form -->
+      <section class="surface-card card-padded">
+        <div class="card-header">
+          <h2 class="card-title" th:text="#{profile.account_details}">Account Details</h2>
+        </div>
 
-      <!-- Cột trái: Form chỉnh sửa thông tin cá nhân -->
-      <div class="card">
-        <div class="card-title">👤 Account Details</div>
         <form th:action="@{/profile/update}" method="post">
           <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" th:value="${profile.email}" autocomplete="email" readonly>
+            <label class="form-label" for="email" th:text="#{profile.email}">Email Address</label>
+            <input type="email" id="email" class="form-control" th:value="${profile.email}" autocomplete="email" readonly>
           </div>
 
           <div class="form-group">
-            <label for="fullName">Full Name <span style="color: red;">*</span></label>
-            <input type="text" id="fullName" name="fullName" th:value="${profile.fullName}" autocomplete="name" required
-              placeholder="Enter full name">
+            <label class="form-label" for="fullName">
+              <span th:text="#{profile.fullname}">Full Name</span> <span class="required-mark">*</span>
+            </label>
+            <input type="text" id="fullName" name="fullName" class="form-control" th:value="${profile.fullName}"
+              autocomplete="name" required th:placeholder="#{profile.fullname_placeholder}" placeholder="Enter full name">
           </div>
 
           <div class="form-group">
-            <label for="phone">Phone Number</label>
-            <input type="tel" id="phone" name="phone" th:value="${profile.phone}" autocomplete="tel"
-              placeholder="Enter phone number">
+            <label class="form-label" for="phone" th:text="#{profile.phone}">Phone Number</label>
+            <input type="tel" id="phone" name="phone" class="form-control" th:value="${profile.phone}"
+              autocomplete="tel" th:placeholder="#{profile.phone_placeholder}" placeholder="Enter phone number">
           </div>
 
-          <button type="submit" class="btn-save">Save Changes</button>
+          <button type="submit" class="btn btn-primary btn-full" th:text="#{profile.save}">Save Changes</button>
         </form>
-      </div>
+      </section>
 
-      <!-- Cột phải: Tổng quan các đơn hàng gần đây -->
-      <div class="card">
-        <div class="card-title" style="justify-content: space-between;">
-          <span>📦 Recent Orders</span>
+      <!-- Recent Orders -->
+      <section class="surface-card card-padded">
+        <div class="card-header">
+          <h2 class="card-title" th:text="#{profile.recent_orders}">Recent Orders</h2>
+          <a th:href="@{/}" class="btn btn-secondary btn-sm" th:text="#{profile.shop_more}">Shop More</a>
         </div>
 
-        <div th:if="${#lists.isEmpty(recentOrders)}"
-          style="text-align: center; padding: 36px 12px; color: var(--text-muted);">
-          <p style="font-size: 14px; margin-bottom: 12px;">You haven't placed any orders yet.</p>
-          <a href="/"
-            style="display: inline-block; background: var(--primary); color: #ffffff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">Browse
-            Catalog</a>
+        <div th:if="${#lists.isEmpty(recentOrders)}" class="empty-panel-box">
+          <h3 th:text="#{profile.no_orders_title}">No orders yet</h3>
+          <p th:text="#{profile.no_orders_desc}">Explore serialized books, manga, video, and games.</p>
+          <a th:href="@{/}" class="btn btn-primary btn-sm" th:text="#{cart.empty_cta}">Browse Catalog</a>
         </div>
 
-        <div th:if="${not #lists.isEmpty(recentOrders)}" class="orders-list">
+        <div th:if="${not #lists.isEmpty(recentOrders)}">
           <div class="orders-view-more" id="orders-view-more" th:if="${#lists.size(recentOrders) > 5}">
-            <label for="orders-display-limit">View:</label>
+            <label for="orders-display-limit" th:text="#{profile.view}">View:</label>
             <select id="orders-display-limit" aria-label="Number of orders to display">
-              <option value="5">5 orders</option>
+              <option value="5">5</option>
             </select>
           </div>
 
-          <div class="orders-table-wrap">
-            <table class="orders-table">
+          <div class="table-scroll">
+            <table class="data-table">
               <thead>
                 <tr>
-                  <th>Order #</th>
-                  <th>Date</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th th:text="#{profile.col_order}">Order #</th>
+                  <th th:text="#{profile.col_date}">Date</th>
+                  <th th:text="#{profile.col_total}">Total</th>
+                  <th th:text="#{profile.col_status}">Status</th>
+                  <th th:text="#{profile.col_actions}">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 <tr th:each="order, orderStat : ${recentOrders}" class="order-row"
                   th:attr="data-order-index=${orderStat.index}">
-                  <td style="font-weight: 700;" th:text="${'#' + order.orderId}">#1001</td>
-                  <td th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd')}">2026-07-30</td>
-                  <td style="font-weight: 700; color: #dc2626;"
+                  <td class="mono" style="font-weight: 800; color: var(--brand-cobalt);" th:text="${'#' + order.orderId}">#1001</td>
+                  <td class="tabular-nums" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'yyyy-MM-dd') : '—'}">2026-07-30</td>
+                  <td class="tabular-nums" style="font-weight: 800; color: var(--retail-red);"
                     th:text="${'¥' + #numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}">¥1,200</td>
-                  <td><span th:class="${'status-badge status-' + order.status}" th:text="${order.status}">PENDING</span>
+                  <td>
+                    <span class="status-badge" th:classappend="${' status-' + order.status}"
+                      th:text="${order.status}">PENDING</span>
                   </td>
-                  <td style="white-space: nowrap;">
-                    <a th:href="@{'/orders/' + ${order.orderId}}" class="btn-action-detail"
-                      style="margin-right: 8px;">Details →</a>
-                    <form th:if="${order.status == 'PENDING'}"
-                      th:action="@{'/profile/orders/' + ${order.orderId} + '/cancel'}" method="post"
-                      style="display: inline;"
-                      th:onsubmit="'return confirm(\'Are you sure you want to cancel Order #' + ${order.orderId} + '?\');'">
-                      <button type="submit" class="btn-action-cancel">Cancel</button>
-                    </form>
+                  <td>
+                    <div class="table-actions-cell">
+                      <a th:href="@{'/orders/' + ${order.orderId}}" class="btn btn-secondary btn-sm"
+                        th:text="#{profile.details} + ' →'">Details →</a>
+                      <form th:if="${order.status == 'PENDING'}"
+                        th:action="@{'/profile/orders/' + ${order.orderId} + '/cancel'}" method="post"
+                        th:onsubmit="'return confirm(\'Are you sure you want to cancel Order #' + ${order.orderId} + '?\');'">
+                        <button type="submit" class="btn btn-danger-soft btn-sm" th:text="#{profile.cancel}">Cancel</button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
-      </div>
-
+      </section>
     </div>
 
-    <section class="card buyback-section" id="buyback-requests">
-      <div class="buyback-heading">
-        <div class="buyback-heading-copy">
-          <h2>Buyback Requests</h2>
-          <p>Track items submitted for inspection and their latest status.</p>
+    <!-- Buyback Requests History -->
+    <section class="surface-card card-padded" id="buyback-requests">
+      <div class="card-header" style="flex-wrap: wrap;">
+        <div>
+          <h2 class="card-title" th:text="#{profile.buyback_heading}">Buyback Requests</h2>
+          <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--ink-muted);"
+            th:text="#{profile.buyback_sub}">
+            Track submitted items, review final offers, and monitor payouts.
+          </p>
         </div>
-        <a th:href="@{/buyback}" class="buyback-new-button">＋ New Buyback Request</a>
+        <a th:href="@{/buyback}" class="btn btn-accent" th:text="'＋ ' + #{profile.new_buyback_full}">＋ New Buyback Request</a>
       </div>
 
-      <div th:if="${#lists.isEmpty(buybackRequests)}"
-        style="text-align: center; padding: 32px 12px; color: var(--text-muted);">
-        <p style="font-size: 14px; margin: 0 0 14px;">You haven't submitted any Buyback Requests yet.</p>
-        <a th:href="@{/buyback}" class="buyback-new-button">Create your first request</a>
+      <div th:if="${#lists.isEmpty(buybackRequests)}" class="empty-panel-box">
+        <h3 th:text="#{profile.no_buyback_title}">No Buyback Requests yet</h3>
+        <p th:text="#{profile.no_buyback_desc}">Turn your finished books, manga, games, and consoles into cash.</p>
+        <a th:href="@{/buyback}" class="btn btn-accent" th:text="#{profile.first_buyback}">Create your first request</a>
       </div>
 
       <div th:if="${not #lists.isEmpty(buybackRequests)}">
         <div class="orders-view-more" id="buyback-view-more" th:if="${#lists.size(buybackRequests) > 5}">
-          <label for="buyback-display-limit">View:</label>
+          <label for="buyback-display-limit" th:text="#{profile.view}">View:</label>
           <select id="buyback-display-limit" aria-label="Number of Buyback Requests to display">
-            <option value="5">5 requests</option>
+            <option value="5">5</option>
           </select>
         </div>
 
-        <div class="orders-table-wrap">
-          <table class="orders-table">
+        <div class="table-scroll">
+          <table class="data-table">
             <thead>
               <tr>
-                <th>Request #</th>
-                <th>Submitted</th>
-                <th>Product</th>
-                <th>Estimate</th>
-                <th>Final offer</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th th:text="#{profile.col_request}">Request #</th>
+                <th th:text="#{profile.col_submitted}">Submitted</th>
+                <th th:text="#{profile.col_product}">Product</th>
+                <th th:text="#{profile.col_estimate}">Estimate</th>
+                <th th:text="#{profile.col_final_offer}">Final Offer</th>
+                <th th:text="#{profile.col_status}">Status</th>
+                <th th:text="#{profile.col_actions}">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr th:each="request, requestStat : ${buybackRequests}" class="buyback-row"
                 th:attr="data-buyback-index=${requestStat.index}">
-                <td style="font-weight: 700;" th:text="${'#' + request.id}">#1</td>
-                <td th:text="${#temporals.format(request.createdAt, 'yyyy-MM-dd')}">2026-08-04</td>
+                <td class="mono" style="font-weight: 800; color: var(--brand-cobalt);" th:text="${'#' + request.id}">#1</td>
+                <td class="tabular-nums"
+                  th:text="${request.createdAt != null ? #temporals.format(request.createdAt, 'yyyy-MM-dd') : '—'}">2026-08-04</td>
                 <td>
-                  <div th:if="${not #lists.isEmpty(request.items)}">
+                  <div th:if="${request.items != null and not #lists.isEmpty(request.items)}">
                     <span th:if="${request.items[0].product != null}" class="buyback-product-title"
                       th:text="${request.items[0].product.displayTitle}">Product title</span>
                     <span th:if="${request.items[0].product == null}" class="buyback-product-title"
-                      style="color: var(--text-muted);">Product unavailable</span>
+                      style="color: var(--ink-muted);" th:text="#{profile.product_unavailable}">Product unavailable</span>
                     <span class="buyback-product-code" th:text="${request.items[0].submittedIsbnOrJan}">ISBN/JAN</span>
                   </div>
-                  <span th:if="${#lists.isEmpty(request.items)}" style="color: var(--text-muted);">No item data</span>
+                  <span th:if="${request.items == null or #lists.isEmpty(request.items)}"
+                    style="color: var(--ink-muted);" th:text="#{profile.no_item_data}">No item data</span>
                 </td>
-                <td style="font-weight: 700; color: #059669;"
-                  th:text="${'¥' + #numbers.formatDecimal(request.totalEstimatedPrice, 0, 'COMMA', 0, 'POINT')}">¥1,200
-                </td>
-                <td style="font-weight: 700; color: #059669;">
-                  <span th:if="${not #lists.isEmpty(request.items) and request.items[0].finalBuyPrice != null}"
+                <td class="tabular-nums" style="font-weight: 800; color: var(--buyback-green);"
+                  th:text="${request.totalEstimatedPrice != null ? '¥' + #numbers.formatDecimal(request.totalEstimatedPrice, 0, 'COMMA', 0, 'POINT') : '—'}">¥1,200</td>
+                <td class="tabular-nums" style="font-weight: 800; color: var(--buyback-green);">
+                  <span th:if="${request.items != null and not #lists.isEmpty(request.items) and request.items[0].finalBuyPrice != null}"
                     th:text="${'¥' + #numbers.formatDecimal(request.items[0].finalBuyPrice, 0, 'COMMA', 0, 'POINT')}">¥1,000</span>
-                  <span
-                    th:unless="${not #lists.isEmpty(request.items) and request.items[0].finalBuyPrice != null}">—</span>
+                  <span th:unless="${request.items != null and not #lists.isEmpty(request.items) and request.items[0].finalBuyPrice != null}"
+                    style="color: var(--ink-faint);">—</span>
                 </td>
-                <td><span
-                    th:class="${'status-badge status-' + (request.status.name() == 'STOCKED' ? 'PAID' : request.status)}"
-                    th:text="${request.status.name() == 'STOCKED' ? 'PAID' : request.status}">PENDING</span></td>
-                <td><a th:href="@{'/buyback/' + ${request.id}}" class="btn-action-detail">Details →</a></td>
+                <td>
+                  <span th:if="${request.status != null}" class="status-badge"
+                    th:classappend="${' status-' + (request.status.name() == 'STOCKED' ? 'PAID' : request.status)}"
+                    th:text="${request.status.name() == 'STOCKED' ? 'PAID' : request.status}">PENDING</span>
+                </td>
+                <td>
+                  <a th:href="@{'/buyback/' + ${request.id}}" class="btn btn-secondary btn-sm"
+                    th:text="#{profile.details} + ' →'">Details →</a>
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
-
   </main>
+
+  <footer th:replace="~{ecommerce/fragments :: siteFooter}"></footer>
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -695,9 +241,9 @@
       }
 
       for (let limit = 10; limit < rows.length; limit += 5) {
-        select.append(new Option('Show ' + limit + ' orders', String(limit)));
+        select.append(new Option('Show ' + limit, String(limit)));
       }
-      select.append(new Option('Show all (' + rows.length + ')', 'all'));
+      select.append(new Option('All (' + rows.length + ')', 'all'));
 
       function updateVisibleRows() {
         const limit = select.value === 'all' ? rows.length : Number(select.value);
@@ -721,9 +267,9 @@
       }
 
       for (let limit = 10; limit < rows.length; limit += 5) {
-        select.append(new Option('Show ' + limit + ' requests', String(limit)));
+        select.append(new Option('Show ' + limit, String(limit)));
       }
-      select.append(new Option('Show all (' + rows.length + ')', 'all'));
+      select.append(new Option('All (' + rows.length + ')', 'all'));
 
       function updateVisibleRows() {
         const limit = select.value === 'all' ? rows.length : Number(select.value);
