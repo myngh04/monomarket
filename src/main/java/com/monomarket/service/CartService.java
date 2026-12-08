@@ -117,6 +117,9 @@ public class CartService {
           String titleJa = (ii.getProduct() != null) ? ii.getProduct().getTitleJa() : "Product";
           String isbnOrJan = (ii.getProduct() != null) ? ii.getProduct().getIsbnOrJan() : "N/A";
           Long productId = (ii.getProduct() != null) ? ii.getProduct().getId() : null;
+          String categorySlug = (ii.getProduct() != null && ii.getProduct().getCategory() != null)
+              ? ii.getProduct().getCategory().getSlug()
+              : null;
 
           // Tạo và trả về CartItemDto với các thông tin cần thiết
           return new CartItemDto(
@@ -125,7 +128,8 @@ public class CartService {
               titleJa,
               isbnOrJan,
               ii.getConditionRank(),
-              ii.getPrice());
+              ii.getPrice(),
+              categorySlug);
         }).toList();
   }
 

@@ -21,6 +21,7 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
       + "LEFT JOIN FETCH c.items ci "
       + "LEFT JOIN FETCH ci.inventoryItem ii "
       + "LEFT JOIN FETCH ii.product p "
+      + "LEFT JOIN FETCH p.category "
       + "WHERE c.user.id = :userId")
   Optional<Cart> findByUserIdWithItems(@Param("userId") Long userId);
 
@@ -29,6 +30,7 @@ public interface CartRepository extends JpaRepository<Cart, Long> {
       + "LEFT JOIN FETCH c.items ci "
       + "LEFT JOIN FETCH ci.inventoryItem ii "
       + "LEFT JOIN FETCH ii.product p "
+      + "LEFT JOIN FETCH p.category "
       + "WHERE c.sessionToken = :sessionToken")
   Optional<Cart> findBySessionTokenWithItems(@Param("sessionToken") String sessionToken);
 }

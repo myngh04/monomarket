@@ -2,6 +2,8 @@ package com.monomarket.dto;
 
 import java.math.BigDecimal;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,6 +20,14 @@ public class CartItemDto {
   private String isbnOrJan; // ISBN hoặc JAN code của sản phẩm
   private String conditionRank; // Tình trạng sản phẩm (A, B...)
   private BigDecimal price; // Giá của sản phẩm
+
+  @JsonIgnore
+  private String categorySlug; // Slug danh mục để hiển thị đúng biểu tượng sản phẩm trên UI
+
+  public CartItemDto(Long inventoryItemId, Long productId, String titleJa, String isbnOrJan,
+      String conditionRank, BigDecimal price) {
+    this(inventoryItemId, productId, titleJa, isbnOrJan, conditionRank, price, null);
+  }
 
   public BigDecimal getSubtotal() {
     if (price == null)
