@@ -1,0 +1,123 @@
+/* ==========================================================================
+   MonoMarket Design Tokens — Japanese Recommerce (BOOKOFF × UNIQLO × Super Potato)
+   Flat, architectural, crisp 1px hairlines, sharp 2px-4px corners.
+   Zero SaaS gradients, zero blurry blobs, zero pill-button spam.
+   ========================================================================== */
+
+:root {
+  /* Brand Cobalt (pixel-sampled from logo.png) */
+  --brand-cobalt: #06347F;
+  --brand-cobalt-dark: #04245A;
+  --brand-cobalt-mid: #0C47A6;
+  --brand-cobalt-tint: #EEF3FA;
+  --brand-cobalt-border: #B9CBE8;
+
+  /* Book-Off Campaign & Buyback Yellow */
+  --brand-yellow: #FFCC00;
+  --brand-yellow-hover: #E5B800;
+  --brand-yellow-tint: #FFFBEB;
+  --brand-yellow-border: #F2C94C;
+
+  /* Japanese Retail Price Red */
+  --retail-red: #D70015;
+  --retail-red-dark: #A80010;
+  --retail-red-tint: #FFF1F2;
+  --retail-red-border: #F5B7BD;
+
+  /* Buyback / Verification Green */
+  --buyback-green: #0D6E4F;
+  --buyback-green-dark: #09523B;
+  --buyback-green-tint: #ECFDF5;
+  --buyback-green-border: #9ED9C3;
+
+  /* Status Info & Warning */
+  --status-info: #0369A1;
+  --status-info-tint: #F0F9FF;
+  --status-warn: #B45309;
+  --status-warn-tint: #FEF3C7;
+
+  /* Archival Paper & Crisp White Surfaces */
+  --paper-bg: #F5F5F0;
+  --surface-white: #FFFFFF;
+  --surface-stage: #F0F0EA;
+  --surface-subtle: #F7F7F3;
+
+  /* Ink & Architectural Hairlines */
+  --ink-black: #111111;
+  --ink-body: #2C2C2A;
+  --ink-muted: #666660;
+  --ink-faint: #8E8E86;
+
+  --rule-light: #E2E2DA;
+  --rule-default: #D2D2C8;
+  --rule-strong: #111111;
+
+  /* Solid Japanese Shelf Condition Stickers (NEW / S / A / B / C) */
+  --rank-new-bg: #D70015;
+  --rank-new-text: #FFFFFF;
+
+  --rank-s-bg: #0D6E4F;
+  --rank-s-text: #FFFFFF;
+
+  --rank-a-bg: #06347F;
+  --rank-a-text: #FFFFFF;
+
+  --rank-b-bg: #D97706;
+  --rank-b-text: #FFFFFF;
+
+  --rank-c-bg: #4B4B47;
+  --rank-c-text: #FFFFFF;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif-jp: "Noto Serif JP", "Hiragino Mincho ProN", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Sharp Japanese Retail Radii */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  /* Minimal Crisp Hairline Elevation */
+  --shadow-none: none;
+  --shadow-hairline: 0 1px 2px rgba(17, 17, 17, 0.05);
+  --shadow-popover: 0 6px 18px rgba(17, 17, 17, 0.12);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #06347F;
+
+  /* Motion */
+  --t-fast: 120ms ease;
+
+  /* Layout Widths */
+  --container-xl: 1360px;
+  --container-lg: 1160px;
+  --container-md: 920px;
+}
+
+/* Reusable Optical-Trim Helper for logo.png (669x298, visible bbox 568x122) */
+.site-logo,
+.footer-logo,
+.auth-logo-link,
+.admin-brand-logo-wrap {
+  display: inline-flex;
+  align-items: flex-start;
+  width: fit-content;
+  overflow: hidden;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.site-logo img,
+.footer-logo img,
+.auth-logo-link img,
+.admin-brand-logo-wrap img {
+  height: calc(var(--logo-vis-h, 32px) * 2.4426);
+  width: auto;
+  max-width: none;
+  margin-top: calc(var(--logo-vis-h, 32px) * -0.6066);
+  margin-bottom: calc(var(--logo-vis-h, 32px) * -0.8361);
+  margin-left: calc(var(--logo-vis-h, 32px) * -0.4754);
+  margin-right: calc(var(--logo-vis-h, 32px) * -0.3525);
+  display: block;
+}

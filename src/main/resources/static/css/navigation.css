@@ -2,20 +2,28 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid #dfe3ff;
-  border-radius: 7px;
-  background: #f5f6ff;
-  color: #4338ca !important;
+  padding: 0 13px;
+  border: 1px solid var(--rule-default, #D2D2C8);
+  border-radius: var(--radius-sm, 3px);
+  background: var(--surface-white, #FFFFFF);
+  color: var(--ink-black, #111111) !important;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none !important;
   white-space: nowrap;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 }
+
 .nav-card-link:hover,
 .nav-card-link:focus-visible {
-  border-color: #a5b4fc;
-  background: #eef2ff;
-  color: #3730a3 !important;
+  border-color: var(--brand-cobalt, #06347F);
+  background: var(--brand-cobalt-tint, #EEF3FA);
+  color: var(--brand-cobalt, #06347F) !important;
+  outline: none;
+}
+
+.nav-card-link:focus-visible {
+  box-shadow: var(--focus-ring, 0 0 0 2px #fff, 0 0 0 4px #06347F);
 }
