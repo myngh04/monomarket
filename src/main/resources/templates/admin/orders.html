@@ -7,7 +7,10 @@
   <title>Orders - MonoMarket</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 
@@ -45,10 +48,10 @@
               </thead>
               <tbody>
                 <tr th:each="order : ${orderPage.content}">
-                  <td><span class="primary-text" th:text="${'#' + order.id}">#1</span></td>
+                  <td><span class="primary-text mono" th:text="${'#' + order.id}">#1</span></td>
                   <td th:text="${order.user != null ? order.user.email : 'Guest'}">user@example.com</td>
-                  <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">Date</td>
-                  <td><span class="money"
+                  <td class="mono" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+                  <td><span class="money retail-money"
                       th:text="${'¥' + #numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}">¥0</span></td>
                   <td><span class="status-badge" th:classappend="${' status-' + order.status}"
                       th:text="${order.status}">PENDING</span></td>
@@ -56,13 +59,15 @@
               </tbody>
             </table>
           </div>
-          <div th:if="${orderPage.totalPages > 1}" class="pagination"><span class="pagination-info"
+          <div th:if="${orderPage.totalPages > 1}" class="pagination">
+            <span class="pagination-info"
               th:text="${'Page ' + (orderPage.number + 1) + ' of ' + orderPage.totalPages}">Page</span>
-            <div class="pagination-actions"><a class="page-button"
-                th:classappend="${not orderPage.hasPrevious() ? ' disabled' : ''}"
-                th:href="@{/admin/orders(page=${orderPage.number - 1})}">←</a><a class="page-button"
-                th:classappend="${not orderPage.hasNext() ? ' disabled' : ''}"
-                th:href="@{/admin/orders(page=${orderPage.number + 1})}">→</a></div>
+            <div class="pagination-actions">
+              <a class="page-button" th:classappend="${not orderPage.hasPrevious() ? ' disabled' : ''}"
+                th:href="@{/admin/orders(page=${orderPage.number - 1})}">←</a>
+              <a class="page-button" th:classappend="${not orderPage.hasNext() ? ' disabled' : ''}"
+                th:href="@{/admin/orders(page=${orderPage.number + 1})}">→</a>
+            </div>
           </div>
         </section>
       </main>
