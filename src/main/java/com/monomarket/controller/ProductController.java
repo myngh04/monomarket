@@ -5,7 +5,6 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,12 +23,13 @@ public class ProductController {
   private final ProductService productService;
   private final CategoryRepository categoryRepository;
 
-  // Trang chủ hiển thị tất cả sản phẩm có phân trang và filter theo danh mục hoặc
-  // nền tảng
+  // Trang chủ hiển thị tất cả sản phẩm có phân trang và filter theo từ khóa,
+  // danh mục hoặc nền tảng
   @GetMapping("/")
   public String viewHomePage(
       @RequestParam(value = "category", required = false) Integer categoryId,
       @RequestParam(value = "platform", required = false) String platform,
+      @RequestParam(value = "q", required = false) String query,
       @RequestParam(value = "page", defaultValue = "0") int page,
       @RequestParam(value = "size", defaultValue = "12") int size,
       Model model) {
@@ -37,13 +37,16 @@ public class ProductController {
     // Load toàn bộ cây danh mục 3 cấp bằng JPQL JOIN FETCH để tránh LazyInitializationException
     model.addAttribute("categories", categoryRepository.findRootCategoriesWithFullTree());
 
-    // Tạo đối tượng phân trang: Sắp xếp theo ID giảm dần (Sản phẩm mới nhập hiển
-    // thị lên trước)
-    Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+    // Tạo đối tượng phân trang (thứ tự AVAILABILITY + ID DESC đã nằm trong native query)
+    Pageable pageable = PageRequest.of(page, size);
     Page<Product> productPage;
+    String trimmedQuery = query != null ? query.trim() : null;
 
     // Phân luồng lọc sản phẩm
-    if (categoryId != null) {
+    if (trimmedQuery != null && !trimmedQuery.isEmpty()) {
+      productPage = productService.searchProducts(trimmedQuery, pageable);
+      model.addAttribute("searchQuery", trimmedQuery);
+    } else if (categoryId != null) {
       productPage = productService.getProductsByCategory(categoryId, pageable);
       model.addAttribute("activeCategoryId", categoryId);
     } else if (platform != null && !platform.isEmpty()) {

@@ -54,6 +54,24 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByAttributeOrderByAvailability(@Param("key") String key, @Param("value") String value,
             Pageable pageable);
 
+    // Tìm kiếm sản phẩm theo từ khóa trên title_ja hoặc isbn_or_jan (không phân biệt hoa thường)
+    @Query(value = """
+            SELECT p.*
+            FROM products p
+            WHERE p.title_ja ILIKE CONCAT('%', :keyword, '%')
+               OR p.isbn_or_jan ILIKE CONCAT('%', :keyword, '%')
+            ORDER BY CASE WHEN EXISTS (
+                SELECT 1 FROM inventory_items i
+                WHERE i.product_id = p.id AND i.status = 'AVAILABLE'
+            ) THEN 0 ELSE 1 END, p.id DESC
+            """, countQuery = """
+            SELECT count(*)
+            FROM products p
+            WHERE p.title_ja ILIKE CONCAT('%', :keyword, '%')
+               OR p.isbn_or_jan ILIKE CONCAT('%', :keyword, '%')
+            """, nativeQuery = true)
+    Page<Product> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+
     // Lấy category và inventory của các product đang hiển thị trên trang hiện tại.
     // Gom vào một query để tránh chạy thêm query riêng cho từng product (Tránh N+1 problem).
     @Query("SELECT DISTINCT p FROM Product p "
