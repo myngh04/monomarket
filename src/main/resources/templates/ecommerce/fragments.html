@@ -1,36 +1,245 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
+<head th:fragment="headAssets(pageTitle)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${pageTitle}">MonoMarket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/storefront.css}">
+  <link rel="stylesheet" th:href="@{/css/ecommerce-account.css}">
+  <link rel="stylesheet" th:href="@{/css/navigation.css}">
+</head>
+
 <body>
+  <!-- In-Place Language Switcher (Preserves current path, query params & hash) -->
+  <div th:fragment="langSwitcher(variant)" class="lang-switch"
+    th:classappend="${variant == 'light' ? ' lang-switch-light' : ''}" aria-label="Language switcher">
+    <a href="?lang=en" data-lang="en" class="lang-btn"
+      th:classappend="${#locale.language == 'en' ? 'active' : ''}"
+      onclick="return window.monoSwitchLang(event, 'en')">EN</a>
+    <a href="?lang=ja" data-lang="ja" class="lang-btn"
+      th:classappend="${#locale.language == 'ja' ? 'active' : ''}"
+      onclick="return window.monoSwitchLang(event, 'ja')">日本語</a>
+    <a href="?lang=vi" data-lang="vi" class="lang-btn"
+      th:classappend="${#locale.language == 'vi' ? 'active' : ''}"
+      onclick="return window.monoSwitchLang(event, 'vi')">VI</a>
+    <script>
+      if (!window.monoSwitchLang) {
+        window.monoSwitchLang = function (event, lang) {
+          if (event) event.preventDefault();
+          var url = new URL(window.location.href);
+          url.searchParams.set('lang', lang);
+          window.location.assign(url.toString());
+          return false;
+        };
+      }
+    </script>
+  </div>
+
+  <!-- Unified Storefront Header -->
+  <div th:fragment="siteHeader(activeNav)">
+    <div class="site-utility-bar">
+      <div class="container utility-bar-inner">
+        <div class="utility-highlights">
+          <span class="utility-item" th:text="#{utility.verified}">Individually Graded &amp; Serialized Stock</span>
+          <span class="utility-sep" aria-hidden="true">|</span>
+          <span class="utility-item" th:text="#{utility.shipping}">Free Standard Shipping</span>
+          <span class="utility-sep" aria-hidden="true">|</span>
+          <span class="utility-item" th:text="#{utility.buyback}">Instant C2B Buyback Quotes</span>
+        </div>
+        <div th:replace="~{ecommerce/fragments :: langSwitcher('dark')}"></div>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="header-left">
+          <a th:href="@{/}" class="site-logo" aria-label="MonoMarket Home">
+            <img th:src="@{/images/logo.png}" alt="MonoMarket" />
+          </a>
+          <nav class="site-nav" aria-label="Primary navigation">
+            <a th:href="@{/}" class="site-nav-link" th:classappend="${activeNav == 'catalog' ? 'active' : ''}"
+              th:text="#{nav.shop}">Catalog</a>
+            <a th:href="@{/buyback}" class="site-nav-link nav-buyback"
+              th:classappend="${activeNav == 'buyback' ? 'active' : ''}">
+              <span th:text="#{nav.buyback}">Sell to Us</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="header-actions">
+          <a th:href="@{/cart}" class="header-cart-btn" th:classappend="${activeNav == 'cart' ? 'active' : ''}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            <span th:text="#{nav.cart}">Cart</span>
+          </a>
+
+          <div class="header-auth-group" sec:authorize="isAnonymous()">
+            <a th:href="@{/login}" class="btn btn-secondary btn-sm" th:text="#{nav.signin}">Sign In</a>
+            <a th:href="@{/register}" class="btn btn-primary btn-sm" th:text="#{nav.register}">Register</a>
+          </div>
+
+          <div sec:authorize="isAuthenticated()" th:replace="~{ecommerce/fragments :: accountMenu}"></div>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <!-- Account Dropdown Fragment -->
   <div class="ecom-account-menu" th:fragment="accountMenu">
     <button class="ecom-account-trigger" type="button" aria-expanded="false" aria-controls="ecom-account-dropdown">
-      <span class="ecom-avatar">U</span>
-      <span sec:authentication="name">user@monomarket.com</span>
+      <span class="ecom-avatar"
+        th:text="${#authentication != null and #authentication.name != null and !#authentication.name.isEmpty() ? #strings.toUpperCase(#strings.substring(#authentication.name, 0, 1)) : 'U'}">U</span>
+      <span class="ecom-account-name" sec:authentication="name">user@monomarket.com</span>
+      <svg class="ecom-account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
     </button>
     <div id="ecom-account-dropdown" class="ecom-account-dropdown" hidden>
-      <a th:href="@{/profile}">Profile</a>
-      <a th:href="@{/admin/buyback}" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">Dashboard</a>
-      <form class="ecom-account-logout" th:action="@{/logout}" method="post"><button type="submit">Logout</button>
+      <div class="ecom-account-dropdown-header">
+        <span class="ecom-account-dropdown-label" th:text="#{nav.signedin}">Signed in as</span>
+        <span class="ecom-account-dropdown-email" sec:authentication="name">user@monomarket.com</span>
+      </div>
+      <a th:href="@{/profile}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span th:text="#{nav.profile}">Profile</span>
+      </a>
+      <a th:href="@{/buyback}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 2.1l4 4-4 4" />
+          <path d="M3 12.2v-2a4 4 0 0 1 4-4h12.8" />
+          <path d="M7 21.9l-4-4 4-4" />
+          <path d="M21 11.8v2a4 4 0 0 1-4 4H4.2" />
+        </svg>
+        <span th:text="#{nav.buyback}">Sell to Us</span>
+      </a>
+      <a th:href="@{/admin/buyback}" sec:authorize="hasAnyRole('STAFF', 'ADMIN')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="14" y="14" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+        </svg>
+        <span th:text="#{nav.dashboard}">Dashboard</span>
+      </a>
+      <form class="ecom-account-logout" th:action="@{/logout}" method="post">
+        <button type="submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span th:text="#{nav.logout}">Logout</span>
+        </button>
       </form>
     </div>
     <script>
-      document.querySelectorAll('.ecom-account-menu').forEach(function (menu) {
-        const trigger = menu.querySelector('.ecom-account-trigger');
-        const dropdown = menu.querySelector('.ecom-account-dropdown');
-        trigger.addEventListener('click', function () {
-          const isOpen = !dropdown.hidden;
-          dropdown.hidden = isOpen;
-          trigger.setAttribute('aria-expanded', String(!isOpen));
+      (function () {
+        document.querySelectorAll('.ecom-account-menu').forEach(function (menu) {
+          if (menu.dataset.bound === 'true') return;
+          menu.dataset.bound = 'true';
+          const trigger = menu.querySelector('.ecom-account-trigger');
+          const dropdown = menu.querySelector('.ecom-account-dropdown');
+          trigger.addEventListener('click', function () {
+            const isOpen = !dropdown.hidden;
+            dropdown.hidden = isOpen;
+            trigger.setAttribute('aria-expanded', String(!isOpen));
+          });
+          document.addEventListener('click', function (event) {
+            if (!menu.contains(event.target)) {
+              dropdown.hidden = true;
+              trigger.setAttribute('aria-expanded', 'false');
+            }
+          });
         });
-        document.addEventListener('click', function (event) {
-          if (!menu.contains(event.target)) {
-            dropdown.hidden = true;
-            trigger.setAttribute('aria-expanded', 'false');
-          }
-        });
-      });
+      })();
     </script>
   </div>
+
+  <!-- Shared 4-Step Checkout Stepper -->
+  <div class="stepper-wrap" th:fragment="checkoutStepper(activeStep)">
+    <div class="stepper" role="list" aria-label="Checkout progress">
+      <div class="step-item" role="listitem"
+        th:classappend="${activeStep == 1 ? 'active' : (activeStep > 1 ? 'done' : '')}">
+        <div class="step-number" th:text="${activeStep > 1 ? '✓' : '1'}">1</div>
+        <div class="step-label" th:text="#{step.cart}">Cart</div>
+      </div>
+      <div class="step-item" role="listitem"
+        th:classappend="${activeStep == 2 ? 'active' : (activeStep > 2 ? 'done' : '')}">
+        <div class="step-number" th:text="${activeStep > 2 ? '✓' : '2'}">2</div>
+        <div class="step-label" th:text="#{step.shipping}">Shipping &amp; Payment</div>
+      </div>
+      <div class="step-item" role="listitem"
+        th:classappend="${activeStep == 3 ? 'active' : (activeStep > 3 ? 'done' : '')}">
+        <div class="step-number" th:text="${activeStep > 3 ? '✓' : '3'}">3</div>
+        <div class="step-label" th:text="#{step.confirm}">Confirmation</div>
+      </div>
+      <div class="step-item" role="listitem"
+        th:classappend="${activeStep >= 4 ? 'done' : ''}">
+        <div class="step-number">✓</div>
+        <div class="step-label" th:text="#{step.complete}">Complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flat Japanese Retail Footer -->
+  <footer class="site-footer" th:fragment="siteFooter">
+    <div class="container">
+      <div class="footer-main">
+        <div>
+          <a th:href="@{/}" class="footer-logo" aria-label="MonoMarket Home">
+            <img th:src="@{/images/logo.png}" alt="MonoMarket" />
+          </a>
+          <p class="footer-brand-copy" th:text="#{footer.copy}">
+            Japanese-inspired recommerce for books, manga, DVD/Blu-ray, games, retro cartridges, consoles, and accessories.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading" th:text="#{footer.explore}">Storefront</h3>
+          <ul class="footer-links">
+            <li><a th:href="@{/}" th:text="#{nav.shop}">Catalog</a></li>
+            <li><a th:href="@{/buyback}" th:text="#{nav.buyback}">Sell to Us</a></li>
+            <li><a th:href="@{/cart}" th:text="#{nav.cart}">Cart</a></li>
+            <li><a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading" th:text="#{footer.grading}">Condition Ranks</h3>
+          <div class="footer-rank-legend">
+            <div class="footer-rank-item"><span class="rank-badge rank-s">S</span><span th:text="#{product.rank_s_desc}">Like new</span></div>
+            <div class="footer-rank-item"><span class="rank-badge rank-a">A</span><span th:text="#{product.rank_a_desc}">Very good</span></div>
+            <div class="footer-rank-item"><span class="rank-badge rank-b">B</span><span th:text="#{product.rank_b_desc}">Good</span></div>
+            <div class="footer-rank-item"><span class="rank-badge rank-c">C</span><span th:text="#{product.rank_c_desc}">Visible wear</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span th:text="#{footer.rights}">&copy; 2026 MonoMarket. Serialized Recommerce Platform.</span>
+        <span th:text="#{footer.departments}">Books · Manga · DVD/Blu-ray · Games · Consoles · Buyback</span>
+      </div>
+    </div>
+  </footer>
 </body>
 
 </html>

@@ -7,7 +7,10 @@
   <title>Buyback Dashboard - MonoMarket</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
   <link rel="stylesheet" th:href="@{/css/admin.css}">
 </head>
 
@@ -30,39 +33,53 @@
         </section>
 
         <section class="kpi-grid" aria-label="Buyback workflow filters">
-          <a class="kpi-card pending" th:href="@{/admin/buyback(status='PENDING')}">
+          <a class="kpi-card pending"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'PENDING' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='PENDING')}">
             <div class="kpi-label">Pending</div>
-            <div class="kpi-value" th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).PENDING)}">
+            <div class="kpi-value" th:text="${statusCounts.get(statuses[0]) ?: 0}">
               0</div>
           </a>
-          <a class="kpi-card received" th:href="@{/admin/buyback(status='RECEIVED')}">
+          <a class="kpi-card received"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'RECEIVED' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='RECEIVED')}">
             <div class="kpi-label">Received</div>
             <div class="kpi-value"
-              th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).RECEIVED)}">0</div>
+              th:text="${statusCounts.get(statuses[1]) ?: 0}">0</div>
           </a>
-          <a class="kpi-card testing" th:href="@{/admin/buyback(status='TESTING')}">
+          <a class="kpi-card testing"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'TESTING' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='TESTING')}">
             <div class="kpi-label">Under inspection</div>
-            <div class="kpi-value" th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).TESTING)}">
+            <div class="kpi-value" th:text="${statusCounts.get(statuses[2]) ?: 0}">
               0</div>
           </a>
-          <a class="kpi-card priced" th:href="@{/admin/buyback(status='PRICED')}">
+          <a class="kpi-card priced"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'PRICED' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='PRICED')}">
             <div class="kpi-label">Priced</div>
-            <div class="kpi-value" th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).PRICED)}">0
+            <div class="kpi-value" th:text="${statusCounts.get(statuses[3]) ?: 0}">0
             </div>
           </a>
-          <a class="kpi-card accepted" th:href="@{/admin/buyback(status='USER_ACCEPTED')}">
+          <a class="kpi-card accepted"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'USER_ACCEPTED' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='USER_ACCEPTED')}">
             <div class="kpi-label">User accepted</div>
             <div class="kpi-value"
-              th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).USER_ACCEPTED)}">0</div>
+              th:text="${statusCounts.get(statuses[4]) ?: 0}">0</div>
           </a>
-          <a class="kpi-card paid" th:href="@{/admin/buyback(status='PAID')}">
+          <a class="kpi-card paid"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'PAID' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='PAID')}">
             <div class="kpi-label">Paid</div>
-            <div class="kpi-value" th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).PAID)}">0
+            <div class="kpi-value" th:text="${statusCounts.get(statuses[6]) ?: 0}">0
             </div>
           </a>
-          <a class="kpi-card stocked" th:href="@{/admin/buyback(status='STOCKED')}">
+          <a class="kpi-card stocked"
+            th:classappend="${selectedStatus != null and selectedStatus.name() == 'STOCKED' ? ' is-active' : ''}"
+            th:href="@{/admin/buyback(status='STOCKED')}">
             <div class="kpi-label">Stocked</div>
-            <div class="kpi-value" th:text="${statusCounts.get(T(com.monomarket.entity.BuybackRequestStatus).STOCKED)}">
+            <div class="kpi-value" th:text="${statusCounts.get(statuses[7]) ?: 0}">
               0</div>
           </a>
         </section>
@@ -75,13 +92,16 @@
               </h2>
               <p class="panel-subtitle">Newest requests appear first in this workflow stage.</p>
             </div>
-            <form class="filter-form" th:action="@{/admin/buyback}" method="get"><label
-                for="status">Status</label><select id="status" name="status">
+            <form class="filter-form" th:action="@{/admin/buyback}" method="get">
+              <label for="status">Status</label>
+              <select id="status" name="status">
                 <option th:each="statusOption : ${statuses}" th:value="${statusOption}" th:text="${statusOption}"
                   th:selected="${statusOption == selectedStatus}">PENDING</option>
-              </select><button class="button" type="submit">Apply</button></form>
+              </select>
+              <button class="button" type="submit">Apply</button>
+            </form>
           </div>
-          <div class="table-wrap">
+          <div class="table-wrap" th:with="statusName=${selectedStatus != null ? selectedStatus.name() : ''}">
             <table class="data-table">
               <thead>
                 <tr>
@@ -89,19 +109,19 @@
                   <th>Submitted item</th>
                   <th>Submitted</th>
                   <th
-                    th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PENDING or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).RECEIVED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).TESTING}">
+                    th:if="${statusName == 'PENDING' or statusName == 'RECEIVED' or statusName == 'TESTING'}">
                     Estimate</th>
                   <th
-                    th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PRICED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).USER_ACCEPTED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).STOCKED}">
+                    th:if="${statusName == 'PRICED' or statusName == 'USER_ACCEPTED' or statusName == 'STOCKED'}">
                     Final buy price</th>
-                  <th th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PRICED}">User acceptance
+                  <th th:if="${statusName == 'PRICED'}">User acceptance
                   </th>
                   <th
-                    th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).USER_ACCEPTED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PAID}">
+                    th:if="${statusName == 'USER_ACCEPTED' or statusName == 'PAID'}">
                     Payment</th>
-                  <th th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).STOCKED}">Store price
+                  <th th:if="${statusName == 'STOCKED'}">Store price
                   </th>
-                  <th th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).STOCKED}">Profit</th>
+                  <th th:if="${statusName == 'STOCKED'}">Profit</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
@@ -111,35 +131,35 @@
                   <td colspan="8" class="empty-state">No Buyback requests were found.</td>
                 </tr>
                 <tr th:each="request : ${requests.content}">
-                  <td><span class="primary-text" th:text="${'#' + request.id}">#1</span></td>
+                  <td><span class="primary-text mono" th:text="${'#' + request.id}">#1</span></td>
                   <td><span th:if="${not #lists.isEmpty(request.items)}"><span class="product-title"
                         th:text="${request.items[0].product != null ? request.items[0].product.displayTitle : 'Product unavailable'}">Product</span><span
                         class="secondary-text mono"
                         th:text="${request.items[0].submittedIsbnOrJan}">0000000000</span></span><span
                       th:if="${#lists.isEmpty(request.items)}" class="secondary-text">No item data</span></td>
-                  <td th:text="${#temporals.format(request.createdAt, 'yyyy-MM-dd')}">2026-08-07</td>
+                  <td class="mono" th:text="${#temporals.format(request.createdAt, 'yyyy-MM-dd')}">2026-08-07</td>
                   <td
-                    th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PENDING or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).RECEIVED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).TESTING}">
+                    th:if="${statusName == 'PENDING' or statusName == 'RECEIVED' or statusName == 'TESTING'}">
                     <span class="money"
                       th:text="${'¥' + #numbers.formatDecimal(request.totalEstimatedPrice, 0, 'COMMA', 0, 'POINT')}">¥0</span>
                   </td>
                   <td
-                    th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PRICED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).USER_ACCEPTED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).STOCKED}">
+                    th:if="${statusName == 'PRICED' or statusName == 'USER_ACCEPTED' or statusName == 'STOCKED'}">
                     <span class="money"
                       th:text="${request.items[0].finalBuyPrice != null ? '¥' + #numbers.formatDecimal(request.items[0].finalBuyPrice, 0, 'COMMA', 0, 'POINT') : '—'}">—</span>
                   </td>
-                  <td th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PRICED}"><span
+                  <td th:if="${statusName == 'PRICED'}"><span
                       class="status-badge status-PENDING">PENDING</span></td>
                   <td
-                    th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).USER_ACCEPTED or selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).PAID}">
+                    th:if="${statusName == 'USER_ACCEPTED' or statusName == 'PAID'}">
                     <span class="money"
                       th:text="${request.items[0].finalBuyPrice != null ? '¥' + #numbers.formatDecimal(request.items[0].finalBuyPrice, 0, 'COMMA', 0, 'POINT') : '—'}">—</span>
                   </td>
-                  <td th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).STOCKED}"><span
-                      class="money"
+                  <td th:if="${statusName == 'STOCKED'}"><span
+                      class="money retail-money"
                       th:text="${storePrices[request.id] != null ? '¥' + #numbers.formatDecimal(storePrices[request.id], 0, 'COMMA', 0, 'POINT') : '—'}">—</span>
                   </td>
-                  <td th:if="${selectedStatus == T(com.monomarket.entity.BuybackRequestStatus).STOCKED}"><span
+                  <td th:if="${statusName == 'STOCKED'}"><span
                       class="money profit-money"
                       th:text="${storeProfits[request.id] != null ? '¥' + #numbers.formatDecimal(storeProfits[request.id], 0, 'COMMA', 0, 'POINT') : '—'}">—</span>
                   </td>
@@ -150,17 +170,19 @@
               </tbody>
             </table>
           </div>
-          <div th:if="${requests.totalPages > 1}" class="pagination"><span class="pagination-info"
+          <div th:if="${requests.totalPages > 1}" class="pagination">
+            <span class="pagination-info"
               th:text="${'Page ' + (requests.number + 1) + ' of ' + requests.totalPages}">Page 1 of 2</span>
-            <div class="pagination-actions"><a class="page-button"
-                th:classappend="${not requests.hasPrevious() ? ' disabled' : ''}"
-                th:href="@{/admin/buyback(page=${requests.number - 1},status=${selectedStatus})}">←</a><a
-                th:each="pageNumber : ${#numbers.sequence(0, requests.totalPages - 1)}" class="page-button"
+            <div class="pagination-actions">
+              <a class="page-button" th:classappend="${not requests.hasPrevious() ? ' disabled' : ''}"
+                th:href="@{/admin/buyback(page=${requests.number - 1},status=${selectedStatus})}">←</a>
+              <a th:each="pageNumber : ${#numbers.sequence(0, requests.totalPages - 1)}" class="page-button"
                 th:classappend="${pageNumber == requests.number ? ' current' : ''}"
                 th:href="@{/admin/buyback(page=${pageNumber},status=${selectedStatus})}"
-                th:text="${pageNumber + 1}">1</a><a class="page-button"
-                th:classappend="${not requests.hasNext() ? ' disabled' : ''}"
-                th:href="@{/admin/buyback(page=${requests.number + 1},status=${selectedStatus})}">→</a></div>
+                th:text="${pageNumber + 1}">1</a>
+              <a class="page-button" th:classappend="${not requests.hasNext() ? ' disabled' : ''}"
+                th:href="@{/admin/buyback(page=${requests.number + 1},status=${selectedStatus})}">→</a>
+            </div>
           </div>
         </section>
       </main>

@@ -3,53 +3,112 @@
 
 <body>
   <aside class="admin-sidebar" th:fragment="sidebar(activePage)">
-    <a class="admin-brand" th:href="@{/admin/buyback}">
-      <span class="admin-brand-mark">M</span>
-      <span><strong>MonoMarket</strong><small>ADMIN OPERATIONS</small></span>
+    <a class="admin-brand" th:href="@{/admin/buyback}" aria-label="MonoMarket Admin Operations">
+      <span class="admin-brand-logo-wrap">
+        <img class="admin-brand-logo" th:src="@{/images/logo.png}" alt="MonoMarket">
+      </span>
+      <span class="admin-brand-badge">Admin Operations</span>
     </a>
+
     <div class="admin-nav-label">Workspace</div>
     <nav class="admin-nav" aria-label="Admin navigation">
       <a class="admin-nav-link" th:classappend="${activePage == 'buyback' ? ' active' : ''}"
-        th:href="@{/admin/buyback}"><span class="admin-nav-icon">◆</span><span>Buyback</span></a>
+        th:href="@{/admin/buyback}">
+        <span class="admin-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M17 2.1l4 4-4 4" />
+            <path d="M3 12.2v-2a4 4 0 0 1 4-4h12.8" />
+            <path d="M7 21.9l-4-4 4-4" />
+            <path d="M21 11.8v2a4 4 0 0 1-4 4H4.2" />
+          </svg>
+        </span>
+        <span>Buyback</span>
+      </a>
       <a class="admin-nav-link" th:classappend="${activePage == 'inventory' ? ' active' : ''}"
-        th:href="@{/admin/inventory}"><span class="admin-nav-icon">▣</span><span>Inventory</span></a>
+        th:href="@{/admin/inventory}">
+        <span class="admin-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+            <line x1="12" y1="22.08" x2="12" y2="12" />
+          </svg>
+        </span>
+        <span>Inventory</span>
+      </a>
       <a class="admin-nav-link" th:classappend="${activePage == 'orders' ? ' active' : ''}"
-        th:href="@{/admin/orders}"><span class="admin-nav-icon">▤</span><span>Orders</span></a>
-      <a class="admin-nav-link" th:href="@{/}"><span class="admin-nav-icon">⌂</span><span>Storefront</span></a>
+        th:href="@{/admin/orders}">
+        <span class="admin-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        </span>
+        <span>Orders</span>
+      </a>
+      <div class="admin-nav-divider" role="separator"></div>
+      <a class="admin-nav-link" th:href="@{/}">
+        <span class="admin-nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+        </span>
+        <span>Storefront</span>
+      </a>
     </nav>
-    <div class="admin-sidebar-footer"><span>MONOMARKET</span><strong>MonoMarket®</strong></div>
+
+    <div class="admin-sidebar-footer">
+      <span>MONOMARKET SUITE</span>
+      <strong>Recommerce Ops®</strong>
+    </div>
   </aside>
 
   <header class="admin-topbar" th:fragment="topbar(section)">
-    <div class="admin-breadcrumb"><strong>Operations</strong><span th:text="${' / ' + section}"> / Buyback</span></div>
+    <div class="admin-breadcrumb">
+      <strong>Operations</strong>
+      <span aria-hidden="true">/</span>
+      <span th:text="${section}">Buyback</span>
+    </div>
     <div class="admin-account-menu">
       <button class="admin-account-trigger" type="button" aria-expanded="false" aria-controls="admin-account-dropdown">
-        <div class="admin-avatar">A</div>
+        <div class="admin-avatar"
+          th:text="${#authentication != null and #authentication.name != null and !#authentication.name.isEmpty() ? #strings.toUpperCase(#strings.substring(#authentication.name, 0, 1)) : 'A'}">A</div>
         <span sec:authentication="name">admin@monomarket.com</span>
       </button>
       <div id="admin-account-dropdown" class="admin-account-dropdown" hidden>
         <a th:href="@{/profile}">Profile</a>
-        <a th:href="@{/}">Ecommerce</a>
-        <form class="admin-account-logout" th:action="@{/logout}" method="post"><button type="submit">Logout</button>
+        <a th:href="@{/}">Ecommerce Storefront</a>
+        <form class="admin-account-logout" th:action="@{/logout}" method="post">
+          <button type="submit">Logout</button>
         </form>
       </div>
     </div>
     <script>
-      document.querySelectorAll('.admin-account-menu').forEach(function (menu) {
-        const trigger = menu.querySelector('.admin-account-trigger');
-        const dropdown = menu.querySelector('.admin-account-dropdown');
-        trigger.addEventListener('click', function () {
-          const isOpen = !dropdown.hidden;
-          dropdown.hidden = isOpen;
-          trigger.setAttribute('aria-expanded', String(!isOpen));
+      (function () {
+        document.querySelectorAll('.admin-account-menu').forEach(function (menu) {
+          if (menu.dataset.bound === 'true') return;
+          menu.dataset.bound = 'true';
+          const trigger = menu.querySelector('.admin-account-trigger');
+          const dropdown = menu.querySelector('.admin-account-dropdown');
+          trigger.addEventListener('click', function () {
+            const isOpen = !dropdown.hidden;
+            dropdown.hidden = isOpen;
+            trigger.setAttribute('aria-expanded', String(!isOpen));
+          });
+          document.addEventListener('click', function (event) {
+            if (!menu.contains(event.target)) {
+              dropdown.hidden = true;
+              trigger.setAttribute('aria-expanded', 'false');
+            }
+          });
         });
-        document.addEventListener('click', function (event) {
-          if (!menu.contains(event.target)) {
-            dropdown.hidden = true;
-            trigger.setAttribute('aria-expanded', 'false');
-          }
-        });
-      });
+      })();
     </script>
   </header>
 </body>

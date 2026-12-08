@@ -1,612 +1,169 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head>
+<head th:replace="~{ecommerce/fragments :: headAssets(${product.titleJa} + ' - ' + #{brand.name})}">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title th:text="${product.titleJa} + ' - MonoMarket'">Product Detail</title>
-  <link rel="stylesheet" th:href="@{/css/navigation.css}">
-
-  <!-- Font hiện đại dùng cho giao diện -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
-
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #f1f5f9;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-      --font: 'Outfit', sans-serif;
-    }
-
-    /* Theme bìa sách mô phỏng theo từng category */
-    .theme-novels {
-      --book-color: #3b82f6;
-      --book-gradient: linear-gradient(135deg, #1e3a8a, #3b82f6);
-    }
-
-    .theme-it {
-      --book-color: #10b981;
-      --book-gradient: linear-gradient(135deg, #064e3b, #10b981);
-    }
-
-    .theme-magazines {
-      --book-color: #f59e0b;
-      --book-gradient: linear-gradient(135deg, #78350f, #f59e0b);
-    }
-
-    .theme-manga {
-      --book-color: #ec4899;
-      --book-gradient: linear-gradient(135deg, #701a75, #ec4899);
-    }
-
-    .theme-video {
-      --book-color: #8b5cf6;
-      --book-gradient: linear-gradient(135deg, #4c1d95, #8b5cf6);
-    }
-
-    .theme-games {
-      --book-color: #ef4444;
-      --book-gradient: linear-gradient(135deg, #7f1d1d, #ef4444);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: var(--font);
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding-bottom: 60px;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Giao diện thanh điều hướng Header */
-    header {
-      background-color: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      margin-bottom: 40px;
-      padding: 5px;
-    }
-
-    .header-wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      height: 70px;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .logo:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
-    }
-
-    .logo img {
-      height: 80px;
-      width: auto;
-      object-fit: contain;
-      display: block;
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .back-home-btn {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 15px;
-      transition: color 0.2s;
-    }
-
-    .back-home-btn:hover {
-      color: var(--primary);
-    }
-
-    /* Bố cục Grid của trang chi tiết */
-    .detail-grid {
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 48px;
-      margin-top: 20px;
-    }
-
-    /* Khu vực bìa Product */
-    .cover-pane {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .book-mockup {
-      width: 280px;
-      height: 380px;
-      background: var(--book-gradient, linear-gradient(135deg, #1e293b, #334155));
-      border-radius: 8px var(--radius-lg) var(--radius-lg) 8px;
-      box-shadow: var(--shadow-lg);
-      position: relative;
-      padding: 30px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      border-left: 5px solid rgba(0, 0, 0, 0.2);
-    }
-
-    .book-spine-line {
-      position: absolute;
-      left: 10px;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      background-color: rgba(255, 255, 255, 0.15);
-    }
-
-    .book-tag {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: rgba(255, 255, 255, 0.8);
-      background-color: rgba(0, 0, 0, 0.2);
-      padding: 4px 10px;
-      border-radius: 20px;
-      align-self: flex-start;
-    }
-
-    .book-title-mockup {
-      font-size: 20px;
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1.4;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Khu vực thông tin Product */
-    .info-pane {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .category-badge {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--primary);
-      background-color: rgba(99, 102, 241, 0.1);
-      padding: 6px 12px;
-      border-radius: 20px;
-      margin-bottom: 16px;
-      align-self: flex-start;
-    }
-
-    .product-title {
-      font-size: 32px;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 24px;
-      line-height: 1.2;
-    }
-
-    .info-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 32px;
-    }
-
-    .info-table tr {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .info-table td {
-      padding: 12px 0;
-      font-size: 15px;
-    }
-
-    .info-table td.label {
-      width: 150px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .info-table td.value {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    /* Banner thu mua lại sản phẩm */
-    .buyback-banner {
-      background-color: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-      border-radius: var(--radius-md);
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 40px;
-    }
-
-    .buyback-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #059669;
-    }
-
-    .buyback-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .buyback-price-val {
-      font-size: 24px;
-      font-weight: 800;
-      color: #059669;
-    }
-
-    .buyback-action {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-shrink: 0;
-    }
-
-    .buyback-price {
-      text-align: right;
-    }
-
-    .buyback-price-label {
-      display: block;
-      margin-bottom: 2px;
-      color: #047857;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-    }
-
-    .Request-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 42px;
-      padding: 0 18px;
-      border-radius: 8px;
-      background: #059669;
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      transition: background .2s, transform .2s;
-    }
-
-    .Request-button:hover {
-      background: #047857;
-      transform: translateY(-1px);
-    }
-
-    /* Khu vực chọn Inventory Item */
-    .inventory-section {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .inventory-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .inventory-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    .inventory-table th {
-      color: var(--text-muted);
-      font-weight: 500;
-      font-size: 13px;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .inventory-table td {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 15px;
-    }
-
-    .inventory-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    /* Giao diện Badge xếp hạng */
-    .rank-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 4px;
-      text-align: center;
-    }
-
-    .rank-new {
-      background-color: #ef4444;
-      color: #ffffff;
-    }
-
-    .rank-a {
-      background-color: #3b82f6;
-      color: #ffffff;
-    }
-
-    .rank-b {
-      background-color: #10b981;
-      color: #ffffff;
-    }
-
-    .rank-c {
-      background-color: #f59e0b;
-      color: #ffffff;
-    }
-
-    .price-tag {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .buy-btn {
-      background-color: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s, transform 0.1s;
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    .buy-btn:hover {
-      background-color: var(--primary-dark);
-    }
-
-    .buy-btn:active {
-      transform: scale(0.97);
-    }
-
-    .out-of-stock-txt {
-      color: var(--text-muted);
-      font-style: italic;
-      padding: 16px 0;
-      text-align: center;
-    }
-
-    @media (max-width: 768px) {
-      .detail-grid {
-        grid-template-columns: 1fr;
-        gap: 32px;
-      }
-
-      .cover-pane {
-        margin-bottom: 16px;
-      }
-
-      .buyback-banner {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 16px;
-      }
-
-      .buyback-action {
-        width: 100%;
-        justify-content: space-between;
-      }
-    }
-  </style>
+  <title>Product Detail - MonoMarket</title>
 </head>
 
-<body>
+<body th:with="slug=${product.category?.slug != null ? product.category.slug : ''}">
+  <div th:replace="~{ecommerce/fragments :: siteHeader('catalog')}"></div>
 
-  <!-- Header điều hướng -->
-  <header>
-    <div class="container header-wrap">
-      <a href="/" class="logo">
-        <img th:src="@{/images/logo.png}" alt="MonoMarket" />
-      </a>
-      <div class="nav-actions">
-        <a href="/cart"
-          style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background-color: #f1f5f9; border-radius: var(--radius-sm); text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 14px; transition: all 0.2s ease;">
-          🛒 Cart
-        </a>
-        <a href="/" class="back-home-btn nav-card-link">← Back to Store</a>
-      </div>
-    </div>
-  </header>
+  <main class="container-lg page-section">
+    <!-- Breadcrumb Navigation -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a th:href="@{/}" th:text="#{nav.shop}">Catalog</a>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <a th:if="${product.category != null}" th:href="@{/(category=${product.category.id})}"
+        th:text="${#messages.msgOrNull('cat.' + product.category.slug) ?: (#locale.language == 'ja' ? product.category.nameJa : product.category.nameEn)}">Category</a>
+      <span th:if="${product.category != null}" class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span th:text="${product.titleJa}">Product Title</span>
+    </nav>
 
-  <main class="container">
     <div class="detail-grid">
-
-      <!-- Ảnh bìa Product mô phỏng -->
-      <div class="cover-pane">
-        <div class="book-mockup"
-          th:classappend="${product.category?.slug == 'books-novels' ? 'theme-novels' :
-                                                (product.category?.slug == 'books-it-computers' ? 'theme-it' : 
-                                                 (product.category?.slug == 'books-magazines' ? 'theme-magazines' : 
-                                                   (product.category?.slug.startsWith('manga') ? 'theme-manga' : 
-                                                    (product.category?.slug.startsWith('video') ? 'theme-video' : 'theme-games'))))}">
-          <div class="book-spine-line"></div>
-          <span class="book-tag"
-            th:text="${product.category?.slug.startsWith('games') ? 'Game' : (product.category?.slug.startsWith('video') ? 'DVD/Blu-ray' : (product.category?.slug.startsWith('manga') ? 'Manga' : 'Book'))}"></span>
-          <h4 class="book-title-mockup">
-            <span th:text="${product.titleJa}">傲慢と善良</span>
-            <span style="display: block; font-size: 13px; font-weight: 500; margin-top: 8px; opacity: 0.9;"
-              th:if="${product.attributes['volume'] != null}" th:text="'Vol. ' + ${product.attributes['volume']}">Vol.
-              1</span>
-          </h4>
+      <!-- Left Sticky Media Display & Condition Rank Key -->
+      <aside class="cover-sticky">
+        <div class="detail-cover-stage">
+          <div th:replace="~{ecommerce/media-cover :: mediaVisual(${product}, 'detail')}"></div>
         </div>
-      </div>
 
-      <!-- Chi tiết Product, thông tin Buyback và lựa chọn hàng đã qua sử dụng -->
-      <div class="info-pane">
-        <span class="category-badge" th:text="${product.category?.nameJa}">小説</span>
-        <h1 class="product-title" th:text="${product.titleJa}">傲慢と善良</h1>
+        <div class="rank-guide-mini">
+          <h3 th:text="#{product.rank_guide}">Condition Grading Guide</h3>
+          <div class="rank-guide-rows">
+            <div class="rank-guide-row"><span class="rank-badge rank-new">NEW</span><span th:text="#{product.rank_new_desc}">Factory sealed</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-s">S</span><span th:text="#{product.rank_s_desc}">Like new</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-a">A</span><span th:text="#{product.rank_a_desc}">Very good</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-b">B</span><span th:text="#{product.rank_b_desc}">Good</span></div>
+            <div class="rank-guide-row"><span class="rank-badge rank-c">C</span><span th:text="#{product.rank_c_desc}">Visible wear</span></div>
+          </div>
+        </div>
+      </aside>
 
-        <!-- Bảng metadata thông số Product -->
-        <table class="info-table">
-          <!-- Platform và type, chỉ áp dụng cho game -->
-          <tr th:if="${product.category?.slug.startsWith('games') and product.attributes['platform'] != null}">
-            <td class="label">Platform</td>
-            <td class="value" th:text="${product.attributes['platform']}">Nintendo Switch</td>
-          </tr>
-          <tr th:if="${product.category?.slug.startsWith('games')}">
-            <td class="label">Type</td>
-            <td class="value" th:text="${product.category?.parent?.nameEn}">Game Software</td>
-          </tr>
+      <!-- Right Detail Specification, Buyback & Serialized Copies -->
+      <div class="detail-info-pane">
+        <section class="surface-card detail-header-card">
+          <span class="category-pill" th:if="${product.category != null}"
+            th:text="${#messages.msgOrNull('cat.' + product.category.slug) ?: (#locale.language == 'ja' ? product.category.nameJa : product.category.nameEn)}">小説</span>
+          <h1 class="detail-product-title" th:text="${product.titleJa}">傲慢と善良</h1>
 
-          <!-- Tác giả hoặc Studio, không áp dụng cho game -->
-          <tr th:if="${product.attributes['author'] != null and !product.category?.slug.startsWith('games')}">
-            <td class="label" th:text="${product.category?.slug.startsWith('video') ? 'Studio' : 'Author'}">Author</td>
-            <td class="value" th:text="${product.attributes['author']}">辻村深月</td>
-          </tr>
+          <table class="spec-table">
+            <tr th:if="${slug.startsWith('games') and product.attributes != null and product.attributes['platform'] != null}">
+              <td class="label" th:text="#{product.platform}">Platform</td>
+              <td class="value" th:text="${product.attributes['platform']}">Nintendo Switch</td>
+            </tr>
+            <tr th:if="${slug.startsWith('games') and product.category?.parent != null}">
+              <td class="label" th:text="#{product.type}">Type</td>
+              <td class="value"
+                th:text="${#messages.msgOrNull('cat.' + product.category.parent.slug) ?: (#locale.language == 'ja' ? product.category.parent.nameJa : product.category.parent.nameEn)}">Game Software</td>
+            </tr>
+            <tr th:if="${product.attributes != null and product.attributes['author'] != null and !slug.startsWith('games')}">
+              <td class="label" th:text="${slug.startsWith('video') ? #messages.msg('product.studio') : #messages.msg('product.author')}">Author</td>
+              <td class="value" th:text="${product.attributes['author']}">辻村深月</td>
+            </tr>
+            <tr th:if="${product.attributes != null and product.attributes['group_name'] != null and !slug.startsWith('games')}">
+              <td class="label" th:text="#{product.series}">Series</td>
+              <td class="value" th:text="${product.attributes['group_name']}">傲慢と善良</td>
+            </tr>
+            <tr th:if="${product.attributes != null and product.attributes['publisher'] != null and !slug.startsWith('games')}">
+              <td class="label" th:text="${slug.startsWith('video') ? #messages.msg('product.format') : #messages.msg('product.publisher')}">Publisher</td>
+              <td class="value" th:text="${product.attributes['publisher']}">朝日新聞出版</td>
+            </tr>
+            <tr>
+              <td class="label" th:text="#{product.barcode}">ISBN / JAN Barcode</td>
+              <td class="value"><span class="barcode-chip" th:text="${product.isbnOrJan}">9784022515964</span></td>
+            </tr>
+            <tr th:if="${product.attributes != null and product.attributes['saledate'] != null}">
+              <td class="label" th:text="#{product.released}">Release Date</td>
+              <td class="value tabular-nums" th:text="${product.attributes['saledate']}">2019-03-05</td>
+            </tr>
+          </table>
+        </section>
 
-          <tr th:if="${product.attributes['group_name'] != null and !product.category?.slug.startsWith('games')}">
-            <td class="label">Series</td>
-            <td class="value" th:text="${product.attributes['group_name']}">傲慢と善良</td>
-          </tr>
-
-          <tr th:if="${product.attributes['publisher'] != null and !product.category?.slug.startsWith('games')}">
-            <td class="label" th:text="${product.category?.slug.startsWith('video') ? 'Type' : 'Publisher'}">Publisher
-            </td>
-            <td class="value" th:text="${product.attributes['publisher']}">朝日新聞出版</td>
-          </tr>
-
-          <tr>
-            <td class="label">ISBN / JAN Barcode</td>
-            <td class="value" style="font-family: monospace;" th:text="${product.isbnOrJan}">9784022515964</td>
-          </tr>
-          <tr th:if="${product.attributes['saledate'] != null}">
-            <td class="label">Release Date</td>
-            <td class="value" th:text="${product.attributes['saledate']}">2019-03-05</td>
-          </tr>
-        </table>
-
-        <!-- Banner khuyến khích user bán lại sản phẩm -->
-        <div class="buyback-banner" th:if="${product.attributes['buyback_price'] != null}">
+        <!-- Buyback Callout Banner -->
+        <section class="buyback-banner" th:if="${product.attributes != null and product.attributes['buyback_price'] != null}">
           <div>
-            <div class="buyback-title">We offer buyback for this item</div>
-            <div class="buyback-desc">Bring your item to our store or submit online request.
-              <br>
-              Quality rank determines final valuation.
+            <span class="buyback-banner-eyebrow" th:text="#{product.buyback_banner_kicker}">MONOMARKET BUYBACK</span>
+            <div class="buyback-title" th:text="#{product.buyback_banner_title}">We buy this item back</div>
+            <div class="buyback-desc" th:text="#{product.buyback_banner_desc}">
+              Submit an online request and bring your copy for inspection.
             </div>
           </div>
           <div class="buyback-action">
             <div class="buyback-price">
-              <span class="buyback-price-label">Estimated value</span>
+              <span class="buyback-price-label" th:text="#{product.buyback_estimated}">Estimated Buyback</span>
               <span class="buyback-price-val" th:text="'¥' + ${product.attributes['buyback_price']}">¥137</span>
             </div>
-            <a th:href="@{/buyback(isbnOrJan=${product.isbnOrJan})}" class="Request-button">Create a request</a>
+            <a th:href="@{/buyback(isbnOrJan=${product.isbnOrJan})}" class="btn btn-primary"
+              th:text="#{product.buyback_create}">Create a request</a>
           </div>
-        </div>
+        </section>
 
-        <!-- Danh sách Inventory Item với các rank hiện có để lựa chọn -->
-        <div class="inventory-section" th:with="availableItems=${product.inventoryItems.?[status == 'AVAILABLE']}">
-          <h3 class="inventory-title">
-            <span>Available in Store</span>
-            <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);"
-              th:text="${#lists.size(availableItems)} + ' item(s) in stock'">1 item</span>
-          </h3>
-
-          <table class="inventory-table" th:if="${not #lists.isEmpty(availableItems)}">
-            <thead>
-              <tr>
-                <th>Instore Code</th>
-                <th>Condition Rank</th>
-                <th>Price</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr th:each="item : ${availableItems}">
-                <td style="font-family: monospace;" th:text="${item.instoreCode}">0019198801-U01</td>
-                <td>
-                  <span class="rank-badge" th:classappend="${item.conditionRank == 'NEW' ? 'rank-new' :
-                                         (item.conditionRank == 'A' ? 'rank-a' : 
-                                          (item.conditionRank == 'B' ? 'rank-b' : 'rank-c'))}"
-                    th:text="${item.conditionRank}">A</span>
-                </td>
-                <td>
-                  <span class="price-tag"
-                    th:text="'¥' + ${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">¥750</span>
-                </td>
-                <td>
-                  <!-- Guest và user đã đăng nhập đều được phép thêm Inventory Item vào cart -->
-                  <form th:action="@{/cart/add}" method="post" style="margin: 0;"
-                    sec:authorize="isAnonymous() or isAuthenticated()">
-                    <input type="hidden" name="inventoryItemId" th:value="${item.id}">
-                    <button type="submit" class="buy-btn">Add to Cart</button>
-                  </form>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="out-of-stock-txt" th:if="${#lists.isEmpty(availableItems)}">
-            This item is currently out of stock.
-            <br>
-            You can submit a Buyback Request to sell this item to us.
-            <br>
-            <a th:href="@{/buyback(isbnOrJan=${product.isbnOrJan})}" class="Request-button"
-              style="margin-top: 12px;">Create a request</a>
+        <!-- Available Serialized Inventory -->
+        <section class="surface-card inventory-panel"
+          th:with="availableItems=${product.inventoryItems.?[status == 'AVAILABLE']}">
+          <div class="inventory-panel-header">
+            <h2 class="inventory-panel-title" th:text="#{product.in_store_heading}">Available Copies in Store</h2>
+            <span class="stock-count-pill tabular-nums"
+              th:text="#{product.items_in_stock(${#lists.size(availableItems)})}">1 copy available</span>
           </div>
-        </div>
 
+          <div class="table-scroll" th:if="${not #lists.isEmpty(availableItems)}">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th th:text="#{product.instore_code}">In-Store Code</th>
+                  <th th:text="#{product.rank}">Condition Rank</th>
+                  <th th:text="#{product.price}">Used Price</th>
+                  <th style="text-align: right;" th:text="#{product.action}">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${availableItems}">
+                  <td><span class="barcode-chip" th:text="${item.instoreCode}">0019198801-U01</span></td>
+                  <td>
+                    <span class="rank-badge"
+                      th:classappend="${item.conditionRank == 'NEW' ? 'rank-new' :
+                                       (item.conditionRank == 'S' ? 'rank-s' :
+                                        (item.conditionRank == 'A' ? 'rank-a' :
+                                         (item.conditionRank == 'B' ? 'rank-b' : 'rank-c')))}"
+                      th:text="${item.conditionRank}">A</span>
+                  </td>
+                  <td>
+                    <span class="price-red-lg"
+                      th:text="'¥' + ${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">¥750</span>
+                  </td>
+                  <td style="text-align: right;">
+                    <form th:action="@{/cart/add}" method="post" style="margin: 0; display: inline-block;"
+                      sec:authorize="isAnonymous() or isAuthenticated()">
+                      <input type="hidden" name="inventoryItemId" th:value="${item.id}">
+                      <button type="submit" class="btn btn-retail-red btn-sm">
+                        <span th:text="#{product.add_to_cart}">Add to Cart</span>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-panel-box" th:if="${#lists.isEmpty(availableItems)}">
+            <div class="empty-panel-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+            </div>
+            <h3 th:text="#{product.oos_title}">Currently Out of Stock</h3>
+            <p th:text="#{product.oos_desc}">No copies are available right now.</p>
+            <a th:href="@{/buyback(isbnOrJan=${product.isbnOrJan})}" class="btn btn-accent"
+              th:text="#{product.buyback_create}">Create a request</a>
+          </div>
+        </section>
       </div>
     </div>
   </main>
 
+  <footer th:replace="~{ecommerce/fragments :: siteFooter}"></footer>
 </body>
 
 </html>

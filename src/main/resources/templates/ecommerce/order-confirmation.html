@@ -1,190 +1,66 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head>
+<head th:replace="~{ecommerce/fragments :: headAssets(#{confirm.title} + ' - ' + #{brand.name})}">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Order Confirmed - MonoMarket</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #1e3a8a;
-      --bg-light: #f8fafc;
-      --border-color: #e2e8f0;
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-      --green-success: #16a34a;
-    }
-
-    body {
-      background-color: var(--bg-light);
-      font-family: 'Inter', sans-serif;
-      color: var(--text-dark);
-      margin: 0;
-      padding-bottom: 60px;
-    }
-
-    .container {
-      width: min(100% - 32px, 1140px);
-      margin: 0 auto;
-    }
-
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 12px;
-    }
-
-    .header-wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo-img {
-      height: 80px;
-      width: auto;
-      object-fit: contain;
-      display: block;
-    }
-
-    .confirm-box {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 40px;
-      max-width: 680px;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .success-icon {
-      width: 72px;
-      height: 72px;
-      background-color: #dcfce7;
-      color: var(--green-success);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
-      margin: 0 auto 20px auto;
-    }
-
-    .order-info-table {
-      width: 100%;
-      margin: 24px 0;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    .order-info-table th,
-    .order-info-table td {
-      padding: 12px;
-      border-bottom: 1px solid var(--border-color);
-      font-size: 14px;
-    }
-
-    .order-info-table th {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      margin-top: 28px;
-    }
-
-    .btn-primary {
-      background-color: var(--primary);
-      color: #ffffff;
-      padding: 12px 28px;
-      border-radius: 6px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .btn-secondary {
-      background-color: #e2e8f0;
-      color: var(--text-dark);
-      padding: 12px 28px;
-      border-radius: 6px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    @media (max-width: 600px) {
-      .container {
-        width: min(100% - 24px, 1140px);
-      }
-
-      .confirm-box {
-        padding: 24px 18px;
-      }
-
-      .btn-group {
-        flex-direction: column;
-        gap: 10px;
-      }
-    }
-  </style>
 </head>
 
 <body>
+  <div th:replace="~{ecommerce/fragments :: siteHeader('cart')}"></div>
 
-  <header>
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
-      <a href="/" class="logo">
-        <img th:src="@{/images/logo.png}" alt="MonoMarket Logo" class="logo-img">
-      </a>
-    </div>
-  </header>
+  <main class="container-md page-section">
+    <div th:replace="~{ecommerce/fragments :: checkoutStepper(4)}"></div>
 
-  <main class="container">
-    <div class="confirm-box">
-      <div class="success-icon">✓</div>
-      <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;">Order Placed Successfully!</h1>
-      <p style="color: var(--text-muted); font-size: 15px; margin-bottom: 24px;">
-        Thank you for shopping with MonoMarket. Your secondhand items have been reserved.
+    <section class="surface-card confirm-box">
+      <div class="success-badge-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"
+          stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+
+      <span class="page-eyebrow" style="color: var(--buyback-green);" th:text="#{confirm.kicker}">RESERVATION COMPLETE</span>
+      <h1 class="page-heading-title" style="margin-bottom: 8px;" th:text="#{confirm.title}">Order Placed Successfully!</h1>
+      <p style="margin: 0 auto; max-width: 480px; color: var(--ink-muted); font-size: 13.5px; line-height: 1.6;"
+        th:text="#{confirm.desc}">
+        Thank you for shopping with MonoMarket. Your unique copies have been reserved and queued for dispatch.
       </p>
 
-      <table class="order-info-table">
+      <table class="receipt-table">
         <tr>
-          <th>Order Number:</th>
-          <td style="font-weight: 700;" th:text="${'#' + order.orderId}">#1001</td>
+          <th th:text="#{confirm.order_no}">Order Number</th>
+          <td class="mono" style="font-weight: 800; color: var(--brand-cobalt);" th:text="${'#' + order.orderId}">#1001</td>
         </tr>
         <tr>
-          <th>Order Date:</th>
-          <td th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}">2026-07-29</td>
+          <th th:text="#{confirm.order_date}">Order Date</th>
+          <td class="tabular-nums" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm') : '—'}">2026-07-29</td>
         </tr>
         <tr>
-          <th>Status:</th>
-          <td><span
-              style="background: #fef3c7; color: #d97706; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 12px;"
-              th:text="${order.status}">PENDING</span></td>
+          <th th:text="#{confirm.status}">Status</th>
+          <td>
+            <span class="status-badge" th:classappend="${' status-' + order.status}" th:text="${order.status}">PENDING</span>
+          </td>
         </tr>
         <tr>
-          <th>Total Amount:</th>
-          <td style="font-weight: 700; color: #dc2626; font-size: 16px;"
+          <th th:text="#{confirm.total}">Total Amount</th>
+          <td class="tabular-nums" style="font-weight: 800; color: var(--retail-red); font-size: 17px;"
             th:text="${'¥' + #numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}">¥1,200</td>
         </tr>
         <tr>
-          <th>Shipping Address:</th>
+          <th th:text="#{confirm.address}">Shipping Address</th>
           <td th:text="${order.shippingAddress}">Address</td>
         </tr>
       </table>
 
-      <div class="btn-group">
-        <a href="/" class="btn-primary">Continue Shopping</a>
-        <a href="/profile" class="btn-secondary">View Profile &amp; Orders</a>
+      <div class="btn-group-center">
+        <a th:href="@{/}" class="btn btn-primary btn-lg" th:text="#{confirm.continue}">Continue Shopping</a>
+        <a th:href="@{/profile}" class="btn btn-secondary btn-lg" th:text="#{confirm.view_orders}">View Profile &amp; Orders</a>
       </div>
-    </div>
+    </section>
   </main>
 
+  <footer th:replace="~{ecommerce/fragments :: siteFooter}"></footer>
 </body>
 
 </html>

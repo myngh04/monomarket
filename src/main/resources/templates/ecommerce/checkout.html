@@ -1,397 +1,115 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head>
+<head th:replace="~{ecommerce/fragments :: headAssets(#{checkout.title} + ' - ' + #{brand.name})}">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout - Shipping & Confirmation - MonoMarket</title>
-  <link rel="stylesheet" th:href="@{/css/navigation.css}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #1e3a8a;
-      --primary-hover: #1e40af;
-      --bg-light: #f8fafc;
-      --card-bg: #ffffff;
-      --border-color: #e2e8f0;
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-      --red-price: #dc2626;
-      --orange-checkout: #f97316;
-      --orange-hover: #ea580c;
-    }
-
-    body {
-      background-color: var(--bg-light);
-      font-family: 'Inter', sans-serif;
-      color: var(--text-dark);
-      margin: 0;
-      padding-bottom: 60px;
-    }
-
-    .container {
-      width: calc(100% - 32px);
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 12px;
-    }
-
-    .header-wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo img {
-      height: 80px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .stepper-wrap {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 16px 24px;
-      margin-bottom: 24px;
-    }
-
-    .stepper {
-      display: flex;
-      justify-content: space-between;
-      position: relative;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .stepper::before {
-      content: '';
-      position: absolute;
-      top: 18px;
-      left: 10%;
-      right: 10%;
-      height: 2px;
-      background-color: #cbd5e1;
-      z-index: 1;
-    }
-
-    .step-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .step-number {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background-color: #ffffff;
-      border: 2px solid #cbd5e1;
-      color: #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .step-label {
-      font-size: 13px;
-      color: #64748b;
-      font-weight: 500;
-    }
-
-    .step-item.active .step-number {
-      background-color: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .step-item.active .step-label {
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .checkout-grid {
-      display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .checkout-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .container {
-        width: calc(100% - 24px);
-      }
-
-      .stepper-wrap,
-      .card {
-        padding: 16px;
-      }
-
-      .step-label {
-        font-size: 11px;
-        text-align: center;
-      }
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-
-    .card-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .form-group textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 14px;
-      resize: vertical;
-      min-height: 90px;
-      box-sizing: border-box;
-    }
-
-    .form-group textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
-    }
-
-    .checkout-item {
-      display: flex;
-      gap: 16px;
-      padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .checkout-item:last-child {
-      border-bottom: none;
-    }
-
-    .checkout-item-title {
-      font-weight: 600;
-      font-size: 14px;
-      flex-grow: 1;
-    }
-
-    .checkout-item-price {
-      font-weight: 700;
-      color: var(--red-price);
-      font-size: 14px;
-    }
-
-    .rank-badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #e2e8f0;
-      color: #334155;
-      margin-left: 6px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      font-size: 14px;
-    }
-
-    .summary-total {
-      font-size: 18px;
-      font-weight: 700;
-      border-top: 2px solid var(--border-color);
-      padding-top: 12px;
-      margin-top: 12px;
-    }
-
-    .btn-place-order {
-      width: 100%;
-      background-color: var(--orange-checkout);
-      color: #ffffff;
-      border: none;
-      padding: 14px 0;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.2s;
-      margin-top: 16px;
-    }
-
-    .btn-place-order:hover {
-      background-color: var(--orange-hover);
-    }
-
-    .error-banner {
-      background-color: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-      padding: 14px 20px;
-      border-radius: 8px;
-      margin-bottom: 20px;
-      font-weight: 500;
-      font-size: 14px;
-    }
-  </style>
+  <title>Checkout - MonoMarket</title>
 </head>
 
 <body>
+  <div th:replace="~{ecommerce/fragments :: siteHeader('cart')}"></div>
 
-  <header>
-    <div class="container header-wrap">
-      <a href="/" class="logo">
-        <img th:src="@{/images/logo.png}" alt="MonoMarket Logo">
-      </a>
+  <main class="container-lg page-section">
+    <div th:replace="~{ecommerce/fragments :: checkoutStepper(2)}"></div>
+
+    <div th:if="${errorMessage}" class="alert alert-error" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <span th:text="${errorMessage}">Error</span>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px;">
       <div>
-        <a href="/cart" class="back-to-shop-link nav-card-link" style="margin: 0;">← Back to Cart</a>
+        <span class="page-eyebrow" th:text="#{checkout.step}">Step 2 of 4</span>
+        <h1 class="page-heading-title" th:text="#{checkout.title}">Shipping &amp; Payment</h1>
       </div>
-    </div>
-  </header>
-
-  <main class="container">
-
-    <!-- Các bước trong luồng checkout -->
-    <div class="stepper-wrap">
-      <div class="stepper">
-        <div class="step-item">
-          <div class="step-number">1</div>
-          <div class="step-label">Cart</div>
-        </div>
-        <div class="step-item active">
-          <div class="step-number">2</div>
-          <div class="step-label">Shipping & Payment</div>
-        </div>
-        <div class="step-item">
-          <div class="step-number">3</div>
-          <div class="step-label">Confirmation</div>
-        </div>
-        <div class="step-item">
-          <div class="step-number">✓</div>
-          <div class="step-label">Complete</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Banner hiển thị lỗi -->
-    <div th:if="${errorMessage}" class="error-banner">
-      ⚠️ <span th:text="${errorMessage}">Error</span>
+      <a th:href="@{/cart}" class="nav-card-link" th:text="'← ' + #{nav.back_cart}">← Back to Cart</a>
     </div>
 
     <form th:action="@{/checkout/confirm}" method="post">
-      <div class="checkout-grid">
-
-        <!-- Bên trái: Địa chỉ giao hàng và phương thức thanh toán -->
-        <div>
-          <div class="card">
-            <div class="card-title">📍 1. Shipping Address</div>
-            <div class="form-group">
-              <label for="shippingAddress">Delivery Address <span style="color: red;">*</span></label>
-              <textarea id="shippingAddress" name="shippingAddress" required
-                placeholder="Enter full recipient name, street address, city, and phone number..."></textarea>
+      <div class="commerce-grid">
+        <div style="display: grid; gap: 18px;">
+          <section class="surface-card card-padded">
+            <div class="card-header">
+              <h2 class="card-title" th:text="#{checkout.section_address}">1. Shipping Address</h2>
             </div>
-          </div>
 
-          <div class="card">
-            <div class="card-title">💳 2. Payment Method</div>
-            <div
-              style="padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; display: flex; align-items: center; gap: 10px;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="shippingAddress">
+                <span th:text="#{checkout.address_label}">Delivery Address</span> <span class="required-mark">*</span>
+              </label>
+              <textarea id="shippingAddress" name="shippingAddress" class="form-control" required
+                th:placeholder="#{checkout.address_placeholder}"
+                placeholder="Enter full recipient name, street address, city, postal code, and phone number..."></textarea>
+            </div>
+          </section>
+
+          <section class="surface-card card-padded">
+            <div class="card-header">
+              <h2 class="card-title" th:text="#{checkout.section_payment}">2. Payment Method</h2>
+            </div>
+
+            <div class="payment-option-card">
               <input type="radio" checked id="cod" name="paymentMethod" value="COD">
-              <label for="cod" style="margin: 0; font-weight: 600; cursor: pointer;">
-                Cash on Delivery (COD) — Pay upon receiving items
+              <label for="cod" style="margin: 0; cursor: pointer;">
+                <strong style="display: block; font-size: 13.5px;" th:text="#{checkout.cod_title}">Cash on Delivery (COD)</strong>
+                <span style="font-size: 12px; color: var(--ink-body);" th:text="#{checkout.cod_desc}">Pay upon receiving your serialized items at the door.</span>
               </label>
             </div>
-          </div>
+          </section>
 
-          <!-- Danh sách sản phẩm xem trước -->
-          <div class="card">
-            <div class="card-title">📦 3. Order Items (<span th:text="${#lists.size(cartItems)}">0</span>)</div>
+          <section class="surface-card card-padded">
+            <div class="card-header">
+              <h2 class="card-title"><span th:text="#{checkout.section_items}">3. Order Items</span> (<span th:text="${#lists.size(cartItems)}">0</span>)</h2>
+            </div>
+
             <div th:each="item : ${cartItems}" class="checkout-item">
               <div class="checkout-item-title">
                 <span th:text="${item.titleJa}">Product Name</span>
-                <span class="rank-badge" th:text="${'Rank ' + item.conditionRank}">Rank A</span>
+                <span class="rank-badge" th:classappend="'badge-rank-' + ${item.conditionRank}"
+                  th:text="${item.conditionRank}">A</span>
               </div>
               <div class="checkout-item-price"
                 th:text="${'¥' + #numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}">¥1,200</div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <!-- Bên phải: Card tổng kết đơn hàng -->
-        <div>
-          <div class="card">
-            <div class="card-title" style="border-bottom: none; margin-bottom: 8px;">Order Summary</div>
-
-            <div class="summary-row">
-              <span>Subtotal:</span>
-              <span th:text="${'¥' + #numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">¥0</span>
-            </div>
-            <div class="summary-row">
-              <span>Shipping Fee:</span>
-              <span style="color: #16a34a; font-weight: 600;">FREE</span>
-            </div>
-
-            <div class="summary-row summary-total">
-              <span>Total:</span>
-              <span style="color: var(--red-price);"
-                th:text="${'¥' + #numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">¥0</span>
-            </div>
-
-            <button type="submit" class="btn-place-order">Place Order</button>
-            <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 12px;">
-              🔒 Secure checkout. Stock reservation is completed upon order placement.
-            </p>
+        <aside class="surface-card summary-box">
+          <div class="card-header" style="margin-bottom: 14px;">
+            <h2 class="card-title" th:text="#{checkout.summary}">Order Summary</h2>
           </div>
-        </div>
 
+          <div class="summary-subrow">
+            <span th:text="#{cart.subtotal}">Subtotal</span>
+            <span class="tabular-nums" style="font-weight: 700;"
+              th:text="${'¥' + #numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">¥0</span>
+          </div>
+          <div class="summary-subrow">
+            <span th:text="#{cart.shipping}">Shipping</span>
+            <span style="color: var(--buyback-green); font-weight: 800;" th:text="#{cart.free}">FREE</span>
+          </div>
+
+          <div class="summary-divider-total">
+            <span th:text="#{cart.total}">Total</span>
+            <span class="tabular-nums" style="color: var(--retail-red); font-size: 24px;"
+              th:text="${'¥' + #numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')}">¥0</span>
+          </div>
+
+          <button type="submit" class="btn btn-retail-red btn-lg btn-full" style="margin-top: 18px;"
+            th:text="#{checkout.place_order}">Place Order</button>
+
+          <p class="secure-note" th:text="#{checkout.secure_note}">Secure checkout · Serialized stock locked upon confirmation</p>
+        </aside>
       </div>
     </form>
-
   </main>
 
+  <footer th:replace="~{ecommerce/fragments :: siteFooter}"></footer>
 </body>
 
 </html>
