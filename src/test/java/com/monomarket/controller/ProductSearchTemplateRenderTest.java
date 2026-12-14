@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,7 @@ class ProductSearchTemplateRenderTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("name=\"q\"")))
                 .andExpect(content().string(containsString("value=\"Zelda\"")))
+                .andExpect(content().string(containsString("/product/1?q=Zelda")))
                 .andExpect(content().string(containsString("Zelda Tears of the Kingdom")))
                 .andExpect(content().string(containsString("Search results for")));
 
@@ -97,5 +99,40 @@ class ProductSearchTemplateRenderTest {
                 .andExpect(status().isOk());
 
         verify(productService).getAllProducts(any(Pageable.class));
+    }
+
+    @Test
+    void shouldRenderHeaderSearchBarFilterSidebarAndBackLinkOnProductDetail() throws Exception {
+        Category switchCat = new Category();
+        switchCat.setId(16);
+        switchCat.setSlug("games-switch");
+        switchCat.setNameEn("Nintendo Switch");
+        switchCat.setNameJa("ニンテンドースイッチ");
+
+        Product product = new Product();
+        product.setId(42L);
+        product.setIsbnOrJan("4902370551002");
+        product.setTitleJa("Zelda Tears of the Kingdom");
+        product.setCategory(switchCat);
+        product.setAttributes(Map.of("platform", "Nintendo Switch"));
+        product.setInventoryItems(Collections.emptyList());
+
+        when(productService.getProductById(42L)).thenReturn(Optional.of(product));
+
+        mockMvc.perform(get("/product/42").param("q", "Zelda").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("class=\"header-search-form\"")))
+                .andExpect(content().string(containsString("value=\"Zelda\"")))
+                .andExpect(content().string(containsString("class=\"catalog-sidebar\"")))
+                .andExpect(content().string(containsString("href=\"/?q=Zelda&amp;page=1\"")))
+                .andExpect(content().string(containsString("detail-back-btn")));
+    }
+
+    @Test
+    void shouldRenderSharedHeaderSearchBarOnCartPage() throws Exception {
+        mockMvc.perform(get("/cart"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("class=\"header-search-form\"")))
+                .andExpect(content().string(containsString("name=\"q\"")));
     }
 }
