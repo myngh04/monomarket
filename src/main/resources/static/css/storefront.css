@@ -2168,8 +2168,6 @@ textarea.form-control {
 }
 
 .cover-sticky {
-  position: sticky;
-  top: 84px;
   display: grid;
   gap: 14px;
 }
@@ -3447,10 +3445,6 @@ textarea.form-control {
   .catalog-layout .detail-grid {
     grid-template-columns: 1fr;
   }
-
-  .catalog-layout .cover-sticky {
-    position: static;
-  }
 }
 
 @media (max-width: 768px) {
@@ -3494,10 +3488,6 @@ textarea.form-control {
 
   .detail-grid {
     grid-template-columns: 1fr;
-  }
-
-  .cover-sticky {
-    position: static;
   }
 
   .buyback-banner {
