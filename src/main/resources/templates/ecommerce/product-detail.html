@@ -9,18 +9,40 @@
 <body th:with="slug=${product.category?.slug != null ? product.category.slug : ''}">
   <div th:replace="~{ecommerce/fragments :: siteHeader('catalog')}"></div>
 
-  <main class="container-lg page-section">
-    <!-- Breadcrumb Navigation -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a th:href="@{/}" th:text="#{nav.shop}">Catalog</a>
-      <span class="breadcrumb-sep" aria-hidden="true">/</span>
-      <a th:if="${product.category != null}" th:href="@{/(category=${product.category.id})}"
-        th:text="${#messages.msgOrNull('cat.' + product.category.slug) ?: (#locale.language == 'ja' ? product.category.nameJa : product.category.nameEn)}">Category</a>
-      <span th:if="${product.category != null}" class="breadcrumb-sep" aria-hidden="true">/</span>
-      <span th:text="${product.titleJa}">Product Title</span>
-    </nav>
+  <main class="container page-section">
+    <div class="catalog-layout" style="padding-top: 22px;"
+      th:with="sidebarCatId=${activeCategoryId != null ? activeCategoryId : (searchQuery == null and activePlatform == null and product.category != null ? product.category.id : null)}">
 
-    <div class="detail-grid">
+      <!-- Persistent Catalog Category Filter Sidebar -->
+      <div th:replace="~{ecommerce/fragments :: categorySidebar(${categories}, ${activeCategoryId}, ${activePlatform}, ${searchQuery}, ${sidebarCatId})}"></div>
+
+      <section>
+        <!-- Mobile Category Drawer -->
+        <div th:replace="~{ecommerce/fragments :: mobileCategoryDrawer(${categories}, ${activeCategoryId}, ${activePlatform}, ${searchQuery}, ${sidebarCatId})}"></div>
+
+        <!-- Back to Filtered / Searched Catalog Bar + Breadcrumb -->
+        <div class="detail-top-bar">
+          <a th:href="@{${backCatalogUrl != null ? backCatalogUrl : '/'}}"
+            class="btn btn-secondary btn-sm detail-back-btn">
+            <span aria-hidden="true">←</span>
+            <span th:if="${searchQuery != null}" th:text="#{catalog.back_to_search(${searchQuery})}">Back to Search</span>
+            <span th:if="${searchQuery == null and (activeCategoryId != null or activePlatform != null or currentPage != null)}"
+              th:text="#{catalog.back_to_filtered}">Back to Filtered Results</span>
+            <span th:if="${searchQuery == null and activeCategoryId == null and activePlatform == null and currentPage == null}"
+              th:text="#{catalog.back_to_catalog}">Back to Catalog</span>
+          </a>
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a th:href="@{/}" th:text="#{nav.shop}">Catalog</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <a th:if="${product.category != null}" th:href="@{/(category=${product.category.id})}"
+              th:text="${#messages.msgOrNull('cat.' + product.category.slug) ?: (#locale.language == 'ja' ? product.category.nameJa : product.category.nameEn)}">Category</a>
+            <span th:if="${product.category != null}" class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span th:text="${product.titleJa}">Product Title</span>
+          </nav>
+        </div>
+
+        <div class="detail-grid">
       <!-- Left Sticky Media Display & Condition Rank Key -->
       <aside class="cover-sticky">
         <div class="detail-cover-stage">
@@ -160,6 +182,8 @@
           </div>
         </section>
       </div>
+    </div>
+      </section>
     </div>
   </main>
 

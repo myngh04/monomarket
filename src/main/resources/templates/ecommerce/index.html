@@ -11,7 +11,7 @@
 
   <main class="container">
     <!-- Compact Japanese Retail Campaign Strip (flat Cobalt + flat Book-Off Yellow) -->
-    <section class="retail-strip" th:if="${activeCategoryId == null and activePlatform == null and currentPage == 0}">
+    <section class="retail-strip" th:if="${activeCategoryId == null and activePlatform == null and searchQuery == null and currentPage == 0}">
       <div class="retail-strip-catalog">
         <span class="strip-kicker" th:text="#{strip.kicker}">RECOMMERCE CATALOG</span>
         <h1 th:text="#{strip.title}">Every copy individually graded S · A · B · C</h1>
@@ -28,124 +28,31 @@
     </section>
 
     <div class="catalog-layout" id="catalog-grid"
-      th:style="${activeCategoryId != null or activePlatform != null or currentPage > 0} ? 'padding-top: 22px;' : ''">
+      th:style="${activeCategoryId != null or activePlatform != null or searchQuery != null or currentPage > 0} ? 'padding-top: 22px;' : ''">
 
       <!-- Desktop Category Sidebar -->
-      <aside class="catalog-sidebar" aria-label="Catalog categories">
-        <div class="sidebar-header">
-          <h2 class="filter-section-title" th:text="#{catalog.categories}">Categories</h2>
-          <a th:if="${activeCategoryId != null or activePlatform != null}" th:href="@{/}" class="sidebar-reset"
-            th:text="#{catalog.reset}">Reset</a>
-        </div>
-
-        <ul class="filter-list">
-          <li>
-            <a th:href="@{/}" class="filter-all-link"
-              th:classappend="${activeCategoryId == null and activePlatform == null ? 'active-link' : ''}">
-              <span th:text="#{catalog.all}">All Categories</span>
-            </a>
-          </li>
-
-          <li th:each="topCat : ${categories}">
-            <details class="category-details" open>
-              <summary class="category-summary">
-                <span th:text="${#messages.msgOrNull('cat.' + topCat.slug) ?: (#locale.language == 'ja' ? topCat.nameJa : topCat.nameEn)}">Top Category</span>
-              </summary>
-              <ul class="filter-sublist">
-                <li th:each="subCat : ${topCat.children}">
-                  <a th:if="${#lists.isEmpty(subCat.children)}" th:href="@{/(category=${subCat.id})}"
-                    th:classappend="${activeCategoryId == subCat.id ? 'active-link' : ''}">
-                    <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Sub Category</span>
-                  </a>
-
-                  <details th:if="${not #lists.isEmpty(subCat.children)}" class="category-details" open>
-                    <summary class="category-summary sub-summary">
-                      <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Mid Category</span>
-                    </summary>
-                    <ul class="filter-sublist">
-                      <li th:each="leafCat : ${subCat.children}">
-                        <a th:href="@{/(category=${leafCat.id})}"
-                          th:classappend="${activeCategoryId == leafCat.id ? 'active-link' : ''}">
-                          <span th:text="${#messages.msgOrNull('cat.' + leafCat.slug) ?: (#locale.language == 'ja' ? leafCat.nameJa : leafCat.nameEn)}">Leaf Category</span>
-                        </a>
-                      </li>
-                    </ul>
-                  </details>
-                </li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-
-        <div class="sidebar-buyback-cta">
-          <strong th:text="#{catalog.sidebar_buyback_title}">Sell to MonoMarket</strong>
-          <p th:text="#{catalog.sidebar_buyback_desc}">Look up buyback estimates by ISBN or JAN barcode.</p>
-          <a th:href="@{/buyback}" class="btn btn-accent btn-sm btn-full" th:text="#{catalog.sidebar_buyback_cta}">Create Buyback Request</a>
-        </div>
-      </aside>
+      <div th:replace="~{ecommerce/fragments :: categorySidebar(${categories}, ${activeCategoryId}, ${activePlatform}, ${searchQuery}, ${activeCategoryId})}"></div>
 
       <!-- Main Catalog Column -->
       <section>
         <!-- Mobile Category Drawer -->
-        <details class="mobile-filter-drawer">
-          <summary class="mobile-filter-summary">
-            <span th:text="#{catalog.filter_mobile}">Filter by Category</span>
-            <span th:text="${activeCategoryId != null or activePlatform != null ? #messages.msg('catalog.filter_active') : #messages.msg('catalog.all')}">All</span>
-          </summary>
-          <div class="mobile-filter-body">
-            <ul class="filter-list" style="margin-top: 10px;">
-              <li>
-                <a th:href="@{/}" class="filter-all-link"
-                  th:classappend="${activeCategoryId == null and activePlatform == null ? 'active-link' : ''}">
-                  <span th:text="#{catalog.all}">All Categories</span>
-                </a>
-              </li>
-              <li th:each="topCat : ${categories}">
-                <details class="category-details">
-                  <summary class="category-summary">
-                    <span th:text="${#messages.msgOrNull('cat.' + topCat.slug) ?: (#locale.language == 'ja' ? topCat.nameJa : topCat.nameEn)}">Top Category</span>
-                  </summary>
-                  <ul class="filter-sublist">
-                    <li th:each="subCat : ${topCat.children}">
-                      <a th:if="${#lists.isEmpty(subCat.children)}" th:href="@{/(category=${subCat.id})}"
-                        th:classappend="${activeCategoryId == subCat.id ? 'active-link' : ''}">
-                        <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Sub Category</span>
-                      </a>
-                      <details th:if="${not #lists.isEmpty(subCat.children)}" class="category-details">
-                        <summary class="category-summary sub-summary">
-                          <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Mid Category</span>
-                        </summary>
-                        <ul class="filter-sublist">
-                          <li th:each="leafCat : ${subCat.children}">
-                            <a th:href="@{/(category=${leafCat.id})}"
-                              th:classappend="${activeCategoryId == leafCat.id ? 'active-link' : ''}">
-                              <span th:text="${#messages.msgOrNull('cat.' + leafCat.slug) ?: (#locale.language == 'ja' ? leafCat.nameJa : leafCat.nameEn)}">Leaf Category</span>
-                            </a>
-                          </li>
-                        </ul>
-                      </details>
-                    </li>
-                  </ul>
-                </details>
-              </li>
-            </ul>
-          </div>
-        </details>
+        <div th:replace="~{ecommerce/fragments :: mobileCategoryDrawer(${categories}, ${activeCategoryId}, ${activePlatform}, ${searchQuery}, ${activeCategoryId})}"></div>
 
         <!-- Toolbar Header -->
         <div class="catalog-toolbar">
           <h2 class="content-title">
-            <span th:text="#{catalog.items_heading}">Catalog Items</span>
+            <span th:if="${searchQuery != null}" th:text="#{catalog.search_results_for(${searchQuery})}">Search results</span>
+            <span th:if="${searchQuery == null}" th:text="#{catalog.items_heading}">Catalog Items</span>
             <span class="catalog-count-pill tabular-nums" th:text="#{catalog.products_count(${totalProducts})}">0 products</span>
           </h2>
-          <a th:if="${activeCategoryId != null or activePlatform != null}" th:href="@{/}"
+          <a th:if="${activeCategoryId != null or activePlatform != null or searchQuery != null}" th:href="@{/}"
             class="btn btn-secondary btn-sm" th:text="#{catalog.clear_filter}">Clear Filter</a>
         </div>
 
         <!-- Quick Leaf-Category Shelf Tabs (only clickable leaf categories with real products) -->
         <div class="shelf-tabs" th:if="${not #lists.isEmpty(categories)}" aria-label="Quick shelf shortcuts">
           <a th:href="@{/}" class="shelf-tab"
-            th:classappend="${activeCategoryId == null and activePlatform == null ? 'active' : ''}"
+            th:classappend="${activeCategoryId == null and activePlatform == null and searchQuery == null ? 'active' : ''}"
             th:text="#{catalog.all}">All Categories</a>
           <th:block th:each="topCat : ${categories}">
             <th:block th:each="subCat : ${topCat.children}">
@@ -170,21 +77,22 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
           </div>
-          <h3 th:text="#{catalog.empty_title}">No items found in this category</h3>
-          <p th:text="#{catalog.empty_desc}">Try another category or return to the full MonoMarket shelf.</p>
+          <h3 th:text="${searchQuery != null ? #messages.msg('catalog.search_empty_title') : #messages.msg('catalog.empty_title')}">No results found</h3>
+          <p th:text="${searchQuery != null ? #messages.msg('catalog.search_empty_desc', searchQuery) : #messages.msg('catalog.empty_desc')}">Try another category or return to the full MonoMarket shelf.</p>
           <a th:href="@{/}" class="btn btn-primary" th:text="#{catalog.empty_cta}">Browse All Items</a>
         </div>
 
         <!-- Product Grid -->
         <div class="product-grid" th:unless="${#lists.isEmpty(products)}">
           <article class="product-card" th:each="p : ${products}"
-            th:with="slug=${p.category?.slug != null ? p.category.slug : ''}">
-            <a th:href="@{/product/{id}(id=${p.id})}" class="product-cover-link">
+            th:with="slug=${p.category?.slug != null ? p.category.slug : ''},
+                     productHref='/product/' + ${p.id} + ${detailQuerySuffix != null ? detailQuerySuffix : ''}">
+            <a th:href="@{${productHref}}" class="product-cover-link">
               <div th:replace="~{ecommerce/media-cover :: mediaVisual(${p}, 'card')}"></div>
             </a>
 
             <div class="book-info-body">
-              <a th:href="@{/product/{id}(id=${p.id})}" class="product-card-title" th:text="${p.titleJa}">傲慢と善良</a>
+              <a th:href="@{${productHref}}" class="product-card-title" th:text="${p.titleJa}">傲慢と善良</a>
 
               <div class="book-meta">
                 <div class="meta-row" th:if="${slug.startsWith('games') and p.attributes != null and p.attributes['platform'] != null}">
@@ -252,42 +160,42 @@
             th:with="windowStart=${currentPage <= 2 ? 0 : (currentPage >= totalPages - 3 ? totalPages - 5 : currentPage - 2)}, windowEnd=${currentPage <= 2 ? (totalPages > 5 ? 4 : totalPages - 1) : (currentPage >= totalPages - 3 ? totalPages - 1 : currentPage + 2)}">
             <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
               <a class="page-link"
-                th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, page=${currentPage > 0 ? currentPage - 1 : 0})}"
+                th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, q=${searchQuery}, page=${currentPage > 0 ? currentPage - 1 : 0})}"
                 aria-label="Previous page">←</a>
             </li>
 
             <li class="page-item" th:classappend="${currentPage == 0} ? 'active'">
-              <a class="page-link" th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, page=0)}">1</a>
+              <a class="page-link" th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, q=${searchQuery}, page=0)}">1</a>
             </li>
 
             <li class="page-item" th:if="${windowStart > 1}">
               <a class="page-link" href="#" aria-label="Go to page"
-                th:attr="data-total-pages=${totalPages}, data-category=${activeCategoryId}, data-platform=${activePlatform}"
+                th:attr="data-total-pages=${totalPages}, data-category=${activeCategoryId}, data-platform=${activePlatform}, data-query=${searchQuery}"
                 onclick="goToPage(event, this)">...</a>
             </li>
 
             <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages - 2)}"
               th:if="${totalPages > 2 and i >= windowStart and i <= windowEnd}"
               th:classappend="${currentPage == i} ? 'active'">
-              <a class="page-link" th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, page=${i})}"
+              <a class="page-link" th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, q=${searchQuery}, page=${i})}"
                 th:text="${i + 1}">2</a>
             </li>
 
             <li class="page-item" th:if="${windowEnd < totalPages - 2}">
               <a class="page-link" href="#" aria-label="Go to page"
-                th:attr="data-total-pages=${totalPages}, data-category=${activeCategoryId}, data-platform=${activePlatform}"
+                th:attr="data-total-pages=${totalPages}, data-category=${activeCategoryId}, data-platform=${activePlatform}, data-query=${searchQuery}"
                 onclick="goToPage(event, this)">...</a>
             </li>
 
             <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'active'">
               <a class="page-link"
-                th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, page=${totalPages - 1})}"
+                th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, q=${searchQuery}, page=${totalPages - 1})}"
                 th:text="${totalPages}">6</a>
             </li>
 
             <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
               <a class="page-link"
-                th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, page=${currentPage + 1 < totalPages ? currentPage + 1 : totalPages - 1})}"
+                th:href="@{/(category=${activeCategoryId}, platform=${activePlatform}, q=${searchQuery}, page=${currentPage + 1 < totalPages ? currentPage + 1 : totalPages - 1})}"
                 aria-label="Next page">→</a>
             </li>
           </ul>
@@ -321,6 +229,9 @@
       }
       if (link.dataset.platform) {
         params.set('platform', link.dataset.platform);
+      }
+      if (link.dataset.query) {
+        params.set('q', link.dataset.query);
       }
       params.set('page', requestedPage - 1);
 

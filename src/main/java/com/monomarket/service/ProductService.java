@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import com.monomarket.entity.Product;
@@ -33,6 +34,20 @@ public class ProductService {
   // Ví dụ: platform = "Nintendo Switch" hoặc "PS5" nằm trong attributes
   public Page<Product> getProductsByPlatform(String platform, Pageable pageable) {
     return loadViewDetails(productRepository.findByAttributeOrderByAvailability("platform", platform, pageable));
+  }
+
+  // Tìm kiếm Catalog theo từ khóa (tên sản phẩm hoặc mã ISBN/JAN) có phân trang
+  public Page<Product> searchProducts(String keyword, Pageable pageable) {
+    String normalizedKeyword = keyword != null ? keyword.trim() : "";
+    if (normalizedKeyword.isEmpty()) {
+      return getAllProducts(pageable);
+    }
+    // Strip Sort because searchByKeyword defines ORDER BY availability + id DESC in SQL;
+    // Spring Data JPA would otherwise append a second ORDER BY to native queries.
+    Pageable unsortedPageable = pageable.isPaged()
+        ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize())
+        : Pageable.unpaged();
+    return loadViewDetails(productRepository.searchByKeyword(normalizedKeyword, unsortedPageable));
   }
 
   // Lấy 1 sản phẩm cụ thể theo id, nếu không có trả về null

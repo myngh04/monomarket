@@ -73,6 +73,24 @@
           </nav>
         </div>
 
+        <form class="header-search-form" th:action="@{/}" method="get" role="search">
+          <div class="header-search-field">
+            <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="search" name="q" class="header-search-input"
+              th:value="${searchQuery}"
+              th:placeholder="#{catalog.search_placeholder}"
+              th:attr="aria-label=#{catalog.search_placeholder}" />
+            <a th:if="${searchQuery != null}" th:href="@{/}" class="header-search-clear"
+              th:text="#{catalog.search_clear}">Clear</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm header-search-btn"
+            th:text="#{catalog.search_button}">Search</button>
+        </form>
+
         <div class="header-actions">
           <a th:href="@{/cart}" class="header-cart-btn" th:classappend="${activeNav == 'cart' ? 'active' : ''}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -94,6 +112,108 @@
       </div>
     </header>
   </div>
+
+  <!-- Shared Catalog Category Sidebar Filter -->
+  <aside class="catalog-sidebar" aria-label="Catalog categories"
+    th:fragment="categorySidebar(categories, activeCategoryId, activePlatform, searchQuery, sidebarCatId)">
+    <div class="sidebar-header">
+      <h2 class="filter-section-title" th:text="#{catalog.categories}">Categories</h2>
+      <a th:if="${activeCategoryId != null or activePlatform != null or searchQuery != null}" th:href="@{/}"
+        class="sidebar-reset" th:text="#{catalog.reset}">Reset</a>
+    </div>
+
+    <ul class="filter-list">
+      <li>
+        <a th:href="@{/}" class="filter-all-link"
+          th:classappend="${sidebarCatId == null and activePlatform == null and searchQuery == null ? 'active-link' : ''}">
+          <span th:text="#{catalog.all}">All Categories</span>
+        </a>
+      </li>
+
+      <li th:each="topCat : ${categories}">
+        <details class="category-details" open>
+          <summary class="category-summary">
+            <span th:text="${#messages.msgOrNull('cat.' + topCat.slug) ?: (#locale.language == 'ja' ? topCat.nameJa : topCat.nameEn)}">Top Category</span>
+          </summary>
+          <ul class="filter-sublist">
+            <li th:each="subCat : ${topCat.children}">
+              <a th:if="${#lists.isEmpty(subCat.children)}" th:href="@{/(category=${subCat.id})}"
+                th:classappend="${sidebarCatId == subCat.id ? 'active-link' : ''}">
+                <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Sub Category</span>
+              </a>
+
+              <details th:if="${not #lists.isEmpty(subCat.children)}" class="category-details" open>
+                <summary class="category-summary sub-summary">
+                  <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Mid Category</span>
+                </summary>
+                <ul class="filter-sublist">
+                  <li th:each="leafCat : ${subCat.children}">
+                    <a th:href="@{/(category=${leafCat.id})}"
+                      th:classappend="${sidebarCatId == leafCat.id ? 'active-link' : ''}">
+                      <span th:text="${#messages.msgOrNull('cat.' + leafCat.slug) ?: (#locale.language == 'ja' ? leafCat.nameJa : leafCat.nameEn)}">Leaf Category</span>
+                    </a>
+                  </li>
+                </ul>
+              </details>
+            </li>
+          </ul>
+        </details>
+      </li>
+    </ul>
+
+    <div class="sidebar-buyback-cta">
+      <strong th:text="#{catalog.sidebar_buyback_title}">Sell to MonoMarket</strong>
+      <p th:text="#{catalog.sidebar_buyback_desc}">Look up buyback estimates by ISBN or JAN barcode.</p>
+      <a th:href="@{/buyback}" class="btn btn-accent btn-sm btn-full" th:text="#{catalog.sidebar_buyback_cta}">Create Buyback Request</a>
+    </div>
+  </aside>
+
+  <!-- Shared Mobile Category Filter Drawer -->
+  <details class="mobile-filter-drawer"
+    th:fragment="mobileCategoryDrawer(categories, activeCategoryId, activePlatform, searchQuery, sidebarCatId)">
+    <summary class="mobile-filter-summary">
+      <span th:text="#{catalog.filter_mobile}">Filter by Category</span>
+      <span th:text="${activeCategoryId != null or activePlatform != null or searchQuery != null ? #messages.msg('catalog.filter_active') : #messages.msg('catalog.all')}">All</span>
+    </summary>
+    <div class="mobile-filter-body">
+      <ul class="filter-list" style="margin-top: 10px;">
+        <li>
+          <a th:href="@{/}" class="filter-all-link"
+            th:classappend="${sidebarCatId == null and activePlatform == null and searchQuery == null ? 'active-link' : ''}">
+            <span th:text="#{catalog.all}">All Categories</span>
+          </a>
+        </li>
+        <li th:each="topCat : ${categories}">
+          <details class="category-details">
+            <summary class="category-summary">
+              <span th:text="${#messages.msgOrNull('cat.' + topCat.slug) ?: (#locale.language == 'ja' ? topCat.nameJa : topCat.nameEn)}">Top Category</span>
+            </summary>
+            <ul class="filter-sublist">
+              <li th:each="subCat : ${topCat.children}">
+                <a th:if="${#lists.isEmpty(subCat.children)}" th:href="@{/(category=${subCat.id})}"
+                  th:classappend="${sidebarCatId == subCat.id ? 'active-link' : ''}">
+                  <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Sub Category</span>
+                </a>
+                <details th:if="${not #lists.isEmpty(subCat.children)}" class="category-details">
+                  <summary class="category-summary sub-summary">
+                    <span th:text="${#messages.msgOrNull('cat.' + subCat.slug) ?: (#locale.language == 'ja' ? subCat.nameJa : subCat.nameEn)}">Mid Category</span>
+                  </summary>
+                  <ul class="filter-sublist">
+                    <li th:each="leafCat : ${subCat.children}">
+                      <a th:href="@{/(category=${leafCat.id})}"
+                        th:classappend="${sidebarCatId == leafCat.id ? 'active-link' : ''}">
+                        <span th:text="${#messages.msgOrNull('cat.' + leafCat.slug) ?: (#locale.language == 'ja' ? leafCat.nameJa : leafCat.nameEn)}">Leaf Category</span>
+                      </a>
+                    </li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </div>
+  </details>
 
   <!-- Account Dropdown Fragment -->
   <div class="ecom-account-menu" th:fragment="accountMenu">
