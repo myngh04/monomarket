@@ -141,15 +141,18 @@ jobs:
     needs:
       - test
       - publish
-    if: >-
-      always() &&
-      needs.test.result == 'success' &&
-      github.ref == 'refs/heads/main' &&
-      (
-        (github.event_name == 'push' && needs.publish.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.image_tag == '' && needs.publish.result == 'success') ||
-        (github.event_name == 'workflow_dispatch' && github.event.inputs.image_tag != '' && needs.publish.result == 'skipped')
-      )
+    # Temporarily disabled so Azure OIDC failure doesn't block Heroku auto-deploy.
+    # To re-enable, remove `if: false` and uncomment the original condition below:
+    if: false
+    # if: >-
+    #   always() &&
+    #   needs.test.result == 'success' &&
+    #   github.ref == 'refs/heads/main' &&
+    #   (
+    #     (github.event_name == 'push' && needs.publish.result == 'success') ||
+    #     (github.event_name == 'workflow_dispatch' && github.event.inputs.image_tag == '' && needs.publish.result == 'success') ||
+    #     (github.event_name == 'workflow_dispatch' && github.event.inputs.image_tag != '' && needs.publish.result == 'skipped')
+    #   )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
